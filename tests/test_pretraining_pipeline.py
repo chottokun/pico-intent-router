@@ -4,11 +4,14 @@ import json
 import os
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 import numpy as np
+import pytest
 import sentencepiece as spm
 import torch
+from safetensors.torch import load_file, save_file
 
 from pico_intent_router import (
     PicoIntentConfig,
@@ -179,11 +182,130 @@ def test_three_stage_from_scratch_pipeline_smoke(tmp_path: Path):
     assert np.allclose(norms, 1.0, atol=1e-4)
 
 
+def test_distill_general_with_mock_teacher(tmp_path: Path, monkeypatch, capsys):
+    """Verify Stage 3 teacher-student distillation path using a deterministic mock teacher."""
+    training_dir = str(REPO_ROOT / "training")
+    if training_dir not in sys.path:
+        sys.path.insert(0, training_dir)
+    import distill_general
+
+    eval_path = REPO_ROOT / "data" / "eval_physical_ai_v2_200.jsonl"
+    sentences = [
+        json.loads(ln)["text"]
+        for ln in eval_path.read_text(encoding="utf-8").splitlines()
+        if ln.strip()
+    ]
+    corpus_path = tmp_path / "mini_ja_corpus.txt"
+    corpus_path.write_text("\n".join(sentences), encoding="utf-8")
+
+    tok_dir = tmp_path / "tok"
+    tok_dir.mkdir(parents=True, exist_ok=True)
+    tok_prefix = tok_dir / "pico_intent_ja_sp"
+    spm.SentencePieceTrainer.train(
+        input=str(corpus_path),
+        model_prefix=str(tok_prefix),
+        vocab_size=640,
+        character_coverage=0.98,
+        model_type="unigram",
+        pad_id=0,
+        unk_id=1,
+        bos_id=2,
+        eos_id=3,
+        user_defined_symbols=["[MASK]"],
+        byte_fallback=True,
+    )
+    tok_model = tok_dir / "pico_intent_ja_sp.model"
+
+    torch.manual_seed(42)
+    cfg = PicoIntentConfig(
+        vocab_size=640,
+        projections=10,
+        hidden_size=32,
+        intermediate_size=64,
+        num_attention_heads=1,
+        num_hidden_layers=2,
+        embedding_size=1024,
+    )
+    base_model = PicoIntentModel(cfg)
+    before_state = {k: v.detach().clone() for k, v in base_model.state_dict().items()}
+    base_weights = tmp_path / "base_weights.safetensors"
+    save_file(before_state, str(base_weights))
+
+    triplets_path = tmp_path / "triplets.jsonl"
+    triplets = [
+        {"premise": "エアコンの温度を下げて", "positive": "部屋を涼しくして", "negative": "暖房を強くして"},
+        {"premise": "照明を消して", "positive": "電気をオフにして", "negative": "部屋を明るくして"},
+    ] * 4
+    triplets_path.write_text(
+        "\n".join(json.dumps(t, ensure_ascii=False) for t in triplets), encoding="utf-8"
+    )
+
+    class DummySentenceTransformer:
+        def __init__(self, model_name: str, device: str = "cpu"):
+            self.model_name = model_name
+            self.device = device
+
+        def encode(self, texts, batch_size=256, normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False):
+            rng = np.random.default_rng(123)
+            vecs = rng.standard_normal((len(texts), 1024)).astype(np.float32)
+            norms = np.linalg.norm(vecs, axis=-1, keepdims=True)
+            return vecs / np.clip(norms, 1e-12, None)
+
+    monkeypatch.setitem(
+        sys.modules,
+        "sentence_transformers",
+        types.SimpleNamespace(SentenceTransformer=DummySentenceTransformer),
+    )
+    out_dir = tmp_path / "distill_out"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "distill_general.py",
+            "--tokenizer",
+            str(tok_model),
+            "--base-weights",
+            str(base_weights),
+            "--triplets-jsonl",
+            str(triplets_path),
+            "--teacher",
+            "mock/ruri-v3-310m",
+            "--batch-size",
+            "4",
+            "--log-every",
+            "1",
+            "--device",
+            "cpu",
+            "--output-dir",
+            str(out_dir),
+        ],
+    )
+    distill_general.main()
+    captured = capsys.readouterr()
+    assert "distill=" in captured.out
+    assert "distill=0.0000" not in captured.out
+
+    final_weights = out_dir / "pico_intent_ja_90.safetensors"
+    assert final_weights.exists()
+    after_state = load_file(str(final_weights))
+    assert any(not torch.equal(before_state[k], after_state[k]) for k in before_state)
+
+    emb = PicoIntentEmbedder.from_pretrained(
+        sp_model_path=tok_model,
+        weights_path=final_weights,
+        config_dict=cfg.to_dict(),
+    )
+    vecs = emb.encode_numpy(["エアコンを下げて", "電気を消して"])
+    assert vecs.shape == (2, 1024)
+    assert np.all(np.isfinite(vecs))
+    assert np.allclose(np.linalg.norm(vecs, axis=-1), 1.0, atol=1e-4)
+
+
 def test_demo_cli_one_shot():
     """Verify examples/demo_cli.py runs cleanly in one-shot ONNX mode."""
     models_dir = REPO_ROOT / "models"
     if not (models_dir / "pico_intent_ja_90_embed_fp32.onnx").exists():
-        return
+        pytest.skip("ONNX model not present in models/")
     env = dict(os.environ)
     src_path = str(REPO_ROOT / "src")
     env["PYTHONPATH"] = f"{src_path}:{env['PYTHONPATH']}" if env.get("PYTHONPATH") else src_path

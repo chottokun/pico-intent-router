@@ -225,6 +225,43 @@ def test_dreaming_tx1_rollback_on_corruption():
     assert compiler.generation == gen_before
 
 
+def test_dreaming_tx2_weight_finetune_deterministic():
+    emb = _make_tiny_embedder(seed=1)
+    router = PhysicalAIRouter(
+        embedder=emb,
+        skills=SAMPLE_SKILLS,
+        neg_examples=["タイマーをセットして", "明日の東京の天気はどう？"],
+        wb=0.50,
+        tau_abs=0.35,
+        tau_margin=0.05,
+        neg_margin=0.02,
+    )
+    reg_ds = [
+        {"text": "一時停止して", "robot_state": {"holding": False, "has_appliance": True}, "expected_action": "pause_motion"},
+        {"text": "机に置いて", "robot_state": {"holding": True, "has_appliance": True}, "expected_action": "place_object"},
+        {"text": "カレーの作り方を教えて", "robot_state": {"holding": False, "has_appliance": True}, "expected_action": "escalate_system2"},
+        {"text": "明日の東京の天気はどう？", "robot_state": {"holding": False, "has_appliance": True}, "expected_action": "escalate_system2"},
+    ]
+    compiler = NightlyDreamingCompiler(
+        router=router,
+        regression_dataset=reg_ds,
+        cfg=DreamingConfig(seed=42, epochs=3, lr=3e-3),
+    )
+    weights_before = {k: v.detach().clone() for k, v in compiler.router.embedder.model.state_dict().items()}
+    day_logs = [
+        ("一時停止してください", "pause_motion", "system2_resolved", ["作業を一時停止して"]),
+    ]
+    rep = compiler.run_cycle(day_logs=day_logs, run_weight_ft=True)
+    assert rep["tx1_status"] == "PROMOTED"
+    assert rep["tx2_status"] == "PROMOTED"
+    assert rep["tx2_ft_sec"] > 0.0
+    assert "tx2_reg" in rep
+    assert compiler.generation == 2
+
+    weights_after = compiler.router.embedder.model.state_dict()
+    assert any(not torch.equal(weights_before[k], weights_after[k]) for k in weights_before)
+
+
 def test_dreaming_canary_gate_blocks_subtle_corruption():
     emb = _make_tiny_embedder(seed=1)
     router = PhysicalAIRouter(

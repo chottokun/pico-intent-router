@@ -3,6 +3,11 @@
 
 Try Japanese Physical AI utterances in ~0.45 ms (ONNX FP32) or PyTorch on CPU.
 
+Note: This CLI initializes the base Day 0 model (`configs/physical_ai_candidates.json`)
+with an empty negative bank (`neg_examples=[]`, prior to Nightly Dreaming adaptation).
+Therefore, negation/past-tense boundary rejection requires Nightly Dreaming / negative
+bank adaptation and is not active in this unadapted Day 0 demo.
+
 Examples:
     # One-shot query
     python3 examples/demo_cli.py --model-dir ./models --query "リビングのエアコンの温度を下げて"

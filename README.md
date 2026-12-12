@@ -84,9 +84,10 @@ Python 3.10 以上を推奨します。
 pip install -e ".[all]"
 
 # 0. 30秒体感：ONNX FP32 対話デモ（CPU 0.45 ms）
+# ※ ベース重み（Day 0 初期状態・負例バンク空）で動作するため、否定表現等の棄却は Nightly Dreaming 適応後と同等ではありません
 python3 examples/demo_cli.py --model-dir ./models --backend onnx
 
-# 1. 単体＆事前学習＆CLIデモテスト（14テスト）
+# 1. 単体＆事前学習＆CLIデモテスト（16テスト）
 pytest -v
 
 # 2. ワンコマンド一括再現性検証（SHA256 / ONNXパリティ / Step C / N=200）
@@ -139,7 +140,7 @@ python3 experiments/reproduce_critical_audit.py --model-dir ./models
 | **Day 7 カートリッジ FP32 ONNX E2E** | PyTorch と **36/36（100.0%）完全一致**、CPU p50 **2.073 ms → 0.450 ms（4.61 倍高速化）** | `reproduce_release_audit.py` |
 | **低表層類似度（Jaccard `< 0.35`, n=144）** | **Overall 86.1% / FP 6.0% / 否定 92% / 過去形 100% / Hard OOS 94%**（表層暗記ではない一般化を確認） | `reproduce_release_audit.py` |
 | **異常・敵対的入力サニティ監査（10種）** | 入力サニティガードにより絵文字のみ・長文スパム含め **PyTorch 0/10・ONNX 0/10 誤実行** | `reproduce_release_audit.py` |
-| **単体・事前学習・デモテスト & 整合性** | `pytest` **14/14 PASSED**、`models/SHA256SUMS.txt` 全4ファイル一致 | `verify_reproducibility.py` |
+| **単体・事前学習・デモテスト & 整合性** | `pytest` **16/16 PASSED**、`models/SHA256SUMS.txt` 全4ファイル一致 | `verify_reproducibility.py` |
 
 > **計測環境に関する注記**: 上表のレイテンシ（CPU p50 `2.073 ms → 0.450 ms`）は v2.1 公開前監査時の CPU 環境での実測値（CPU 機種名未記録、出典: `experiments/reproduce_release_audit.py`）です。下の v0.3.2 追試結果のレイテンシ（`16.01 ms` / `8.69 ms` / `0.544 ms`）は Google Colab 環境での別計測です。
 
