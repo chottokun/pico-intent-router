@@ -44,7 +44,7 @@ def main() -> None:
 
     sp_path = args.model_dir / "pico_intent_ja_sp.model"
     weights_path = args.model_dir / "pico_intent_ja_90.safetensors"
-    out_onnx = args.out_onnx or (args.model_dir / "pico_intent_ja_90_embed_fp32.onnx")
+    out_onnx = args.out_onnx or (args.model_dir / "pico_intent_ja_90_general_fp32.onnx")
 
     emb = PicoIntentEmbedder.from_pretrained(sp_path, weights_path, strip_spaces=True)
     wrapper = PicoIntentOnnxWrapper(emb.model).eval()

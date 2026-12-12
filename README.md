@@ -41,8 +41,8 @@ pico-intent-router/
 │   ├── SHA256SUMS.txt                       # 全重みファイルの SHA-256 チェックサム
 │   ├── pico_intent_ja_sp.model              # SentencePiece トークナイザー (~283 KB)
 │   ├── pico_intent_ja_90.safetensors        # 汎用蒸留版ベース重み (~366 KB) [標準入力]
-│   ├── pico_intent_ja_90_embed_fp32.onnx    # 汎用蒸留版 FP32 ONNX (PyTorch一致率 1.000000, ~693 KB)
-│   └── pico_intent_ja_90_fp32.onnx          # STS特化版 FP32 ONNX (Stage 0 比較用, ~605 KB)
+│   ├── pico_intent_ja_90_general_fp32.onnx  # [標準 ONNX] 汎用蒸留版 FP32 ONNX (PyTorch一致率 1.000000, ~693 KB)
+│   └── pico_intent_ja_90_sts_fp32.onnx      # [参考・比較用] STS特化版 FP32 ONNX (Stage 0 比較用・別チェックポイント, ~605 KB)
 ├── src/pico_intent_router/
 │   ├── __init__.py                          # 公開API
 │   ├── configuration_pico_intent.py         # PicoIntentConfig

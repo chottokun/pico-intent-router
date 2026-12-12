@@ -5,8 +5,8 @@ This license applies to the pretrained tokenizer and model weight files in
 this `models/` directory:
   - pico_intent_ja_sp.model
   - pico_intent_ja_90.safetensors
-  - pico_intent_ja_90_embed_fp32.onnx
-  - pico_intent_ja_90_fp32.onnx
+  - pico_intent_ja_90_general_fp32.onnx
+  - pico_intent_ja_90_sts_fp32.onnx
 
 Why CC BY-SA 4.0:
 These weights were trained from scratch using Japanese Wikipedia

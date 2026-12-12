@@ -60,7 +60,7 @@ def check_checksums(model_dir: Path) -> bool:
 def check_onnx_parity(model_dir: Path) -> bool:
     sp_path = model_dir / "pico_intent_ja_sp.model"
     wt_path = model_dir / "pico_intent_ja_90.safetensors"
-    onnx_path = model_dir / "pico_intent_ja_90_embed_fp32.onnx"
+    onnx_path = model_dir / "pico_intent_ja_90_general_fp32.onnx"
     pt_emb = PicoIntentEmbedder.from_pretrained(sp_path, wt_path, strip_spaces=True)
     ort_emb = OnnxPicoIntentEmbedder(sp_path, onnx_path, strip_spaces=True, intra_op_num_threads=1)
     samples = [

@@ -308,7 +308,7 @@ def test_demo_cli_one_shot():
     """Verify examples/demo_cli.py runs cleanly in one-shot ONNX mode."""
     pytest.importorskip("onnxruntime")
     models_dir = REPO_ROOT / "models"
-    if not (models_dir / "pico_intent_ja_90_embed_fp32.onnx").exists():
+    if not (models_dir / "pico_intent_ja_90_general_fp32.onnx").exists():
         pytest.skip("ONNX model not present in models/")
     env = dict(os.environ)
     src_path = str(REPO_ROOT / "src")

@@ -43,7 +43,7 @@ def build_router(
 
     sp_path = model_dir / "pico_intent_ja_sp.model"
     if backend == "onnx":
-        onnx_path = model_dir / "pico_intent_ja_90_embed_fp32.onnx"
+        onnx_path = model_dir / "pico_intent_ja_90_general_fp32.onnx"
         embedder = OnnxPicoIntentEmbedder(
             onnx_path=onnx_path, sp_model_path=sp_path, strip_spaces=strip_spaces
         )

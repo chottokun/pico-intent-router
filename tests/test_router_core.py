@@ -329,7 +329,7 @@ def test_onnx_embedder_parity_if_models_present():
     repo_root = Path(__file__).resolve().parents[1]
     sp_path = repo_root / "models" / "pico_intent_ja_sp.model"
     wt_path = repo_root / "models" / "pico_intent_ja_90.safetensors"
-    onnx_path = repo_root / "models" / "pico_intent_ja_90_embed_fp32.onnx"
+    onnx_path = repo_root / "models" / "pico_intent_ja_90_general_fp32.onnx"
     if not (sp_path.exists() and wt_path.exists() and onnx_path.exists()):
         pytest.skip("Pretrained model files not present in models/")
 
