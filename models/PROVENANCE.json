@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0",
+  "repository": "atto-router-pilot",
+  "model_family": "PicoIntent-JA-90",
+  "architecture": {
+    "params": 90912,
+    "vocab_size": 3072,
+    "embedding_size": 1024,
+    "hidden_size": 32,
+    "intermediate_size": 64,
+    "num_hidden_layers": 2,
+    "num_attention_heads": 1,
+    "projections": 10
+  },
+  "license": "CC-BY-SA-4.0",
+  "cross_repo_notes": {
+    "safetensors_and_tokenizer": "pico_intent_ja_90.safetensors and pico_intent_ja_sp.model are byte-identical to pico-s1s2-router/models/.",
+    "general_onnx_difference": "pico_intent_ja_90_general_fp32.onnx in atto-router-pilot (692,689 bytes, sha256 d6baad27...) is a separate ONNX export binary from pico-s1s2-router's pico_intent_ja_90_general_fp32.onnx (662,414 bytes, sha256 9b6d6572...), though both represent the same general-distilled model."
+  },
+  "artifacts": [
+    {
+      "filename": "pico_intent_ja_sp.model",
+      "variant": "tokenizer_unigram",
+      "role": "shared_tokenizer",
+      "size_bytes": 283239,
+      "sha256": "c8e58568bb750cd18c87bd89140bdc3f3a5cdc48d6ead4af81343e881abeb0ba",
+      "training_script": "training/train_tokenizer.py",
+      "script_defaults": {
+        "wiki_url": "wikimedia/wikipedia 20231101.ja shard 0",
+        "max_articles": 40000,
+        "num_train_lines": 400000,
+        "num_heldout_lines": 1000,
+        "vocab_size": 3072,
+        "character_coverage": 0.98,
+        "seed": 42
+      },
+      "provenance_certainty": {
+        "documented_in_repo": "training/README.md lists 20231101.ja shard 0 (40k articles / 400k lines), vocab_size=3,072, byte_fallback=True.",
+        "unconfirmed_actual_run_params": "Exact CLI arguments used to produce the bundled binary (e.g., whether max_articles was 40,000 as in script default or 60,000, and exact execution timestamp/environment) are not recorded in the repository; script_defaults reflect training/train_tokenizer.py defaults."
+      }
+    },
+    {
+      "filename": "pico_intent_ja_90.safetensors",
+      "variant": "general_distilled_pytorch",
+      "role": "primary_base_weights",
+      "size_bytes": 366216,
+      "sha256": "8cd271fa6e69248648659c04da8b3ffacd9f149c91ac4c8d20bf61ff850e7473",
+      "training_pipeline": [
+        {
+          "stage": "Stage 2: Masked Language Modeling Pretraining",
+          "training_script": "training/pretrain_mlm.py",
+          "script_defaults": {
+            "wiki_url": "wikimedia/wikipedia 20231101.ja shard 0",
+            "num_sentences": 60000,
+            "max_len": 256,
+            "steps": 2000,
+            "batch_size": 64,
+            "lr": 0.002,
+            "weight_decay": 0.01,
+            "seed": 42
+          },
+          "output_intermediate": "pico_intent_ja_90_mlm_base.safetensors"
+        },
+        {
+          "stage": "Stage 3: General Embedding Distillation",
+          "training_script": "training/distill_general.py",
+          "teacher_model": "cl-nagoya/ruri-v3-310m",
+          "dataset": "shunk031/jsnli",
+          "script_defaults": {
+            "n_train": 20000,
+            "n_eval": 500,
+            "batch_size": 32,
+            "lr": 0.001,
+            "weight_decay": 0.01,
+            "distill_weight": 1.0,
+            "mnrl_scale": 20.0,
+            "max_len": 128,
+            "seed": 42
+          }
+        }
+      ],
+      "provenance_certainty": {
+        "documented_in_repo": "models/MODEL_CARD.md and training/README.md document JA Wikipedia (60k sentences, 2,000 steps) MLM pretraining and JSNLI (20k triplets, 625 steps) + cl-nagoya/ruri-v3-310m general distillation.",
+        "unconfirmed_actual_run_params": "Exact CLI overrides and original Colab run logs are not bundled in the repository; script_defaults reflect training/pretrain_mlm.py and training/distill_general.py defaults."
+      }
+    },
+    {
+      "filename": "pico_intent_ja_90_general_fp32.onnx",
+      "variant": "general_distilled_onnx_fp32",
+      "role": "primary_onnx",
+      "size_bytes": 692689,
+      "sha256": "d6baad27d9a84233caad9cd510f45ae75d985086257ae032c0003f87b1c21ed0",
+      "source_weights": "pico_intent_ja_90.safetensors",
+      "export_path": "experiments/export_onnx.py",
+      "script_defaults": {
+        "opset": 18,
+        "precision": "fp32",
+        "batch_mode": "dynamic_shapes"
+      },
+      "provenance_certainty": {
+        "documented_in_repo": "training/README.md and models/MODEL_CARD.md document export from pico_intent_ja_90.safetensors with 1.000000 cosine parity.",
+        "unconfirmed_actual_run_params": "Exact PyTorch/ONNX exporter version used when the bundled binary was originally exported is not recorded; differs in binary size/hash from pico-s1s2-router's general ONNX export."
+      }
+    },
+    {
+      "filename": "pico_intent_ja_90_sts_fp32.onnx",
+      "variant": "sts_specialized_onnx_fp32",
+      "role": "optional_stage0_comparison",
+      "size_bytes": 605394,
+      "sha256": "f6f1e4f30a2aa6bc351f7697df02bf9d645fb0ec927fea2acecfcf328bd08451",
+      "source_weights": "separate_sts_checkpoint (not pico_intent_ja_90.safetensors)",
+      "export_path": null,
+      "training_script": null,
+      "provenance_certainty": {
+        "documented_in_repo": "models/MODEL_CARD.md and models/README.txt describe this as an optional Stage 0 MASSIVE 18 / STS comparison checkpoint with separate weights.",
+        "unconfirmed_actual_run_params": "Training script, dataset hyperparameters, and ONNX export script for this STS-specialized checkpoint are not included in training/ (生成スクリプト未収録 / not bundled in repository)."
+      }
+    }
+  ]
+}
