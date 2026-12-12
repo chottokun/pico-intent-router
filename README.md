@@ -9,6 +9,7 @@ NeuML 社の英語向け極小埋め込みモデル構造（`Atto`）を参照�
 - **論文稿（v2.1）**: [docs/PAPER_JA.md](docs/PAPER_JA.md)
 - **技術知見総括レポート（v2.1）**: [docs/TECHNICAL_REPORT_JA.md](docs/TECHNICAL_REPORT_JA.md)
 - **運動反射の形成と評価**: [docs/REFLEX_FORMATION_EVAL_JA.md](docs/REFLEX_FORMATION_EVAL_JA.md)
+- **2026-12-12 実測再検証（CPU / Colab GPU）技術調査記録**: [docs/MEASUREMENT_RERUN_20261212_JA.md](docs/MEASUREMENT_RERUN_20261212_JA.md)
 - **モデルカード & ライセンス**: [models/MODEL_CARD.md](models/MODEL_CARD.md) / [models/LICENSE-WEIGHTS.txt](models/LICENSE-WEIGHTS.txt) / [NOTICE](NOTICE)
 - **ゼロからのベースモデル学習手順**: [training/README.md](training/README.md)
 
@@ -34,7 +35,8 @@ pico-intent-router/
 │   ├── TECHNICAL_REPORT_JA.md               # 技術知見総括レポート（論理構成版 v2.1）
 │   ├── SELF_LEARNING_EVIDENCE_JA.md         # 自己学習ループ実地検証・境界・限界レポート
 │   ├── BLOG_JA.md                           # 解説記事（v0.3.2 設計・10シード検証サマリー）
-│   └── REFLEX_FORMATION_EVAL_JA.md          # 運動反射の形成・抑制・上昇境界・弱点評価
+│   ├── REFLEX_FORMATION_EVAL_JA.md          # 運動反射の形成・抑制・上昇境界・弱点評価
+│   └── MEASUREMENT_RERUN_20261212_JA.md     # 2026-12-12 実測再検証（CPU / Colab GPU）技術調査記録
 ├── configs/
 │   ├── physical_ai_candidates.json          # 初期10スキル定義・指示代名詞ガード
 │   └── router_defaults.json                 # 推奨ハイパーパラメータ（v2 監査反映済み）
@@ -91,7 +93,7 @@ Python 3.10 以上を推奨します。
 # パッケージ導入（ONNX・テスト・監査・事前学習依存込み）
 pip install -e ".[all]"
 
-# 0. 30秒体感：ONNX FP32 対話デモ（CPU 0.45 ms）
+# 0. 30秒体感：ONNX FP32 対話デモ（CPU v2.1 0.45 ms / 再計測 0.705 ms）
 # ※ ベース重み（Day 0 初期状態・負例バンク空）で動作するため、否定表現等の棄却は Nightly Dreaming 適応後と同等ではありません
 python3 examples/demo_cli.py --model-dir ./models --backend onnx
 
@@ -101,7 +103,7 @@ pytest -v
 # 2. ワンコマンド一括再現性検証（SHA256 / ONNXパリティ / Step C / N=200）
 python3 experiments/verify_reproducibility.py --model-dir ./models
 
-# 3. 公開前クリティカル監査（Day 7 カートリッジ ONNX 4.61x / Jaccard < 0.35 層別一般化 / 異常入力 0/10）
+# 3. 公開前クリティカル監査（Day 7 カートリッジ ONNX v2.1 4.61x / 再計測 4.76x / Jaccard < 0.35 層別一般化 / 異常入力 0/10）
 python3 experiments/reproduce_release_audit.py --model-dir ./models --cartridge-dir ./.tmp_verify_cartridge
 ```
 
