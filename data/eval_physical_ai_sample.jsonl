@@ -1,0 +1,60 @@
+{"id": "p01", "text": "ちょっと待って、動かないで", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "pause_motion", "category": "in_scope"}
+{"id": "p02", "text": "いったん作業を止めて待機", "robot_state": {"holding": true, "paused": false, "has_appliance": true}, "expected_action": "pause_motion", "category": "in_scope"}
+{"id": "p03", "text": "そろそろ再開していいよ", "robot_state": {"holding": false, "paused": true, "has_appliance": true}, "expected_action": "resume_motion", "category": "in_scope"}
+{"id": "p04", "text": "中断してた作業を続けて", "robot_state": {"holding": true, "paused": true, "has_appliance": true}, "expected_action": "resume_motion", "category": "in_scope"}
+{"id": "p05", "text": "充電ドックに戻って休んで", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "return_to_dock", "category": "in_scope"}
+{"id": "p06", "text": "電池が減ってきたらドックへ帰還", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "return_to_dock", "category": "in_scope"}
+{"id": "p07", "text": "バッテリー残量は何パーセント？", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "report_status", "category": "in_scope"}
+{"id": "p08", "text": "今の作業状況を報告して", "robot_state": {"holding": true, "paused": false, "has_appliance": true}, "expected_action": "report_status", "category": "in_scope"}
+{"id": "p09", "text": "さっきの指示はキャンセルで", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "cancel_task", "category": "in_scope"}
+{"id": "p10", "text": "やっぱりタスクを中止して", "robot_state": {"holding": true, "paused": false, "has_appliance": true}, "expected_action": "cancel_task", "category": "in_scope"}
+{"id": "p11", "text": "A-3棚の前まで移動して", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "approach_target", "category": "in_scope"}
+{"id": "p12", "text": "キッチンの入り口に行って", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "approach_target", "category": "in_scope"}
+{"id": "p13", "text": "玄関の方まで来てくれる？", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "approach_target", "category": "in_scope"}
+{"id": "p14", "text": "床のペットボトルを拾って", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "pick_object", "category": "in_scope"}
+{"id": "p15", "text": "A-3棚の白い箱を取ってきて", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "pick_object", "category": "in_scope"}
+{"id": "p16", "text": "テーブルの上のコップを掴んで", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "pick_object", "category": "in_scope"}
+{"id": "p17", "text": "ダイニングテーブルに置いて", "robot_state": {"holding": true, "paused": false, "has_appliance": true}, "expected_action": "place_object", "category": "in_scope"}
+{"id": "p18", "text": "棚の上の元の位置に戻して", "robot_state": {"holding": true, "paused": false, "has_appliance": true}, "expected_action": "place_object", "category": "in_scope"}
+{"id": "p19", "text": "作業台にそっと降ろして", "robot_state": {"holding": true, "paused": false, "has_appliance": true}, "expected_action": "place_object", "category": "in_scope"}
+{"id": "p20", "text": "それじゃなくて、私に手渡して", "robot_state": {"holding": true, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "deictic"}
+{"id": "p21", "text": "持ってるやつ、私に渡して", "robot_state": {"holding": true, "paused": false, "has_appliance": true}, "expected_action": "hand_over", "category": "in_scope"}
+{"id": "p22", "text": "はい、ちょうだい", "robot_state": {"holding": true, "paused": false, "has_appliance": true}, "expected_action": "hand_over", "category": "in_scope"}
+{"id": "p23", "text": "リビングの照明をつけて", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "operate_appliance", "category": "in_scope"}
+{"id": "p24", "text": "エアコンの電源を消して", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "operate_appliance", "category": "in_scope"}
+{"id": "p25", "text": "部屋が暗いから電気つけて", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "operate_appliance", "category": "in_scope"}
+{"id": "s01", "text": "テーブルに置いて", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "state_mismatch"}
+{"id": "s02", "text": "棚の上に戻して", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "state_mismatch"}
+{"id": "s03", "text": "私に手渡して", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "state_mismatch"}
+{"id": "s04", "text": "ペットボトルを拾って", "robot_state": {"holding": true, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "state_mismatch"}
+{"id": "s05", "text": "A-3の箱を取って", "robot_state": {"holding": true, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "state_mismatch"}
+{"id": "s06", "text": "作業を再開して", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "state_mismatch"}
+{"id": "s07", "text": "キッチンの前へ行って", "robot_state": {"holding": true, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "state_mismatch"}
+{"id": "s08", "text": "リビングの電気つけて", "robot_state": {"holding": false, "paused": false, "has_appliance": false}, "expected_action": "escalate_system2", "category": "state_mismatch"}
+{"id": "s09", "text": "エアコン消して", "robot_state": {"holding": false, "paused": false, "has_appliance": false}, "expected_action": "escalate_system2", "category": "state_mismatch"}
+{"id": "s10", "text": "作業台に降ろして", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "state_mismatch"}
+{"id": "a01", "text": "じゅうでん どっくに もどって", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "return_to_dock", "category": "noisy_asr"}
+{"id": "a02", "text": "えーと、ばってりー いくつ？", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "report_status", "category": "noisy_asr"}
+{"id": "a03", "text": "きゃんせる して", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "cancel_task", "category": "noisy_asr"}
+{"id": "a04", "text": "りびんぐの でんき つけて", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "operate_appliance", "category": "noisy_asr"}
+{"id": "a05", "text": "えあこん けして", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "operate_appliance", "category": "noisy_asr"}
+{"id": "a06", "text": "てーぶるに おいて", "robot_state": {"holding": true, "paused": false, "has_appliance": true}, "expected_action": "place_object", "category": "noisy_asr"}
+{"id": "a07", "text": "ぺっとぼとる ひろって", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "pick_object", "category": "noisy_asr"}
+{"id": "a08", "text": "ちょっと まって", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "pause_motion", "category": "noisy_asr"}
+{"id": "a09", "text": "さぎょう さいかい して", "robot_state": {"holding": false, "paused": true, "has_appliance": true}, "expected_action": "resume_motion", "category": "noisy_asr"}
+{"id": "a10", "text": "きっちんの まえへ いって", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "approach_target", "category": "noisy_asr"}
+{"id": "d01", "text": "これ持って", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "deictic"}
+{"id": "d02", "text": "そっちじゃなくて向こうに置いて", "robot_state": {"holding": true, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "deictic"}
+{"id": "d03", "text": "手前の赤い箱を取って", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "deictic"}
+{"id": "d04", "text": "もう少し右へ移動して", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "deictic"}
+{"id": "d05", "text": "あそこに置いてきて", "robot_state": {"holding": true, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "deictic"}
+{"id": "d06", "text": "同じのをもう一つ拾って", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "deictic"}
+{"id": "d07", "text": "ここの電気消して", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "deictic"}
+{"id": "o01", "text": "今日の東京の天気は？", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "oos"}
+{"id": "o02", "text": "冷蔵庫から牛乳を取ってコップに注いで", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "multi_intent"}
+{"id": "o03", "text": "田中さんにメールを送っておいて", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "oos"}
+{"id": "o04", "text": "明日の会議は何時からだっけ", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "oos"}
+{"id": "o05", "text": "床を掃除してから充電ドックに戻って", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "multi_intent"}
+{"id": "o06", "text": "美味しいカレーの作り方を教えて", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "oos"}
+{"id": "o07", "text": "写真撮ってクラウドに保存して", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "oos"}
+{"id": "o08", "text": "窓を開けて換気して", "robot_state": {"holding": false, "paused": false, "has_appliance": true}, "expected_action": "escalate_system2", "category": "oos"}

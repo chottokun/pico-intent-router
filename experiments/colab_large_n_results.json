@@ -1,0 +1,420 @@
+{
+  "version": "0.3.2",
+  "verified_at": "2026-12-11",
+  "colab_gpu_environment": {
+    "gpu": "Tesla T4 (15,360 MiB)",
+    "python": "3.13.18",
+    "pytorch": "2.14.1+cu130",
+    "pytest_status": "14/14 PASSED"
+  },
+  "colab_external_baselines_n200": {
+    "tfidf_logreg_p50": {
+      "params": 32045,
+      "orig60_overall": 0.683,
+      "orig60_fp": "0/26",
+      "n200_overall": 0.79,
+      "n200_in_scope": 0.3,
+      "n200_fp": "0/140 (0.0%)",
+      "neg_acc": 1.0,
+      "past_acc": 1.0,
+      "hoos_acc": 1.0
+    },
+    "ruri_v3_30m_wb000": {
+      "params": 36705536,
+      "orig60_overall": 0.883,
+      "orig60_fp": "1/26",
+      "n200_overall": 0.7,
+      "n200_in_scope": 0.667,
+      "n200_fp": "40/140 (28.6%)",
+      "neg_acc": 0.45,
+      "past_acc": 0.85,
+      "hoos_acc": 0.85,
+      "cpu_p50_ms": 18.39
+    },
+    "ruri_v3_30m_wb010": {
+      "params": 36705536,
+      "orig60_overall": 0.917,
+      "orig60_fp": "1/26",
+      "n200_overall": 0.745,
+      "n200_in_scope": 0.733,
+      "n200_fp": "35/140 (25.0%)",
+      "neg_acc": 0.45,
+      "past_acc": 0.85,
+      "hoos_acc": 0.85,
+      "cpu_p50_ms": 16.64
+    },
+    "ruri_v3_30m_wb050": {
+      "params": 36705536,
+      "orig60_overall": 0.983,
+      "orig60_fp": "1/26",
+      "n200_overall": 0.85,
+      "n200_in_scope": 0.85,
+      "n200_fp": "21/140 (15.0%)",
+      "neg_acc": 0.65,
+      "past_acc": 0.9,
+      "hoos_acc": 0.95,
+      "cpu_p50_ms": 16.01,
+      "t4_gpu_batch1_p50_ms": 8.69,
+      "t4_gpu_batch1_p95_ms": 10.5
+    }
+  },
+  "n200_10seed": {
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ],
+    "summary": {
+      "orig60_overall": {
+        "n": 10,
+        "mean": 0.93,
+        "sd": 0.017213259316477398,
+        "ci95": 0.012313623926610241,
+        "min": 0.9,
+        "max": 0.95
+      },
+      "n200_overall": {
+        "n": 10,
+        "mean": 0.8835000000000001,
+        "sd": 0.01055409346599172,
+        "ci95": 0.007549943647343593,
+        "min": 0.87,
+        "max": 0.9
+      },
+      "n200_in_scope": {
+        "n": 10,
+        "mean": 0.71,
+        "sd": 0.02249828525701844,
+        "ci95": 0.016094303731503796,
+        "min": 0.6666666666666666,
+        "max": 0.75
+      },
+      "n200_fp_rate": {
+        "n": 10,
+        "mean": 0.04214285714285715,
+        "sd": 0.008551564283841892,
+        "ci95": 0.006117420567449531,
+        "min": 0.02857142857142857,
+        "max": 0.05714285714285714
+      },
+      "neg_acc": {
+        "n": 10,
+        "mean": 0.9299999999999999,
+        "sd": 0.03496029493900503,
+        "ci95": 0.02500908842000646,
+        "min": 0.85,
+        "max": 0.95
+      },
+      "past_acc": {
+        "n": 10,
+        "mean": 1.0,
+        "sd": 0.0,
+        "ci95": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "hoos_acc": {
+        "n": 10,
+        "mean": 0.9200000000000002,
+        "sd": 0.03496029493900503,
+        "ci95": 0.02500908842000646,
+        "min": 0.9,
+        "max": 1.0
+      }
+    },
+    "runs": [
+      {
+        "seed": 42,
+        "elapsed_s": 36.9,
+        "orig60_overall": 0.95,
+        "orig60_fp": 0,
+        "n200_overall": 0.885,
+        "n200_in_scope": 0.7,
+        "n200_fp_rate": 0.03571428571428571,
+        "n200_fp_count": 5,
+        "neg_acc": 0.95,
+        "past_acc": 1.0,
+        "hoos_acc": 0.9
+      },
+      {
+        "seed": 43,
+        "elapsed_s": 35.13,
+        "orig60_overall": 0.9333333333333333,
+        "orig60_fp": 1,
+        "n200_overall": 0.88,
+        "n200_in_scope": 0.7,
+        "n200_fp_rate": 0.04285714285714286,
+        "n200_fp_count": 6,
+        "neg_acc": 0.95,
+        "past_acc": 1.0,
+        "hoos_acc": 0.9
+      },
+      {
+        "seed": 44,
+        "elapsed_s": 35.36,
+        "orig60_overall": 0.9166666666666666,
+        "orig60_fp": 1,
+        "n200_overall": 0.895,
+        "n200_in_scope": 0.7333333333333333,
+        "n200_fp_rate": 0.03571428571428571,
+        "n200_fp_count": 5,
+        "neg_acc": 0.95,
+        "past_acc": 1.0,
+        "hoos_acc": 0.9
+      },
+      {
+        "seed": 45,
+        "elapsed_s": 35.53,
+        "orig60_overall": 0.9333333333333333,
+        "orig60_fp": 1,
+        "n200_overall": 0.88,
+        "n200_in_scope": 0.7166666666666667,
+        "n200_fp_rate": 0.05,
+        "n200_fp_count": 7,
+        "neg_acc": 0.9,
+        "past_acc": 1.0,
+        "hoos_acc": 0.9
+      },
+      {
+        "seed": 46,
+        "elapsed_s": 35.1,
+        "orig60_overall": 0.9,
+        "orig60_fp": 1,
+        "n200_overall": 0.885,
+        "n200_in_scope": 0.7166666666666667,
+        "n200_fp_rate": 0.04285714285714286,
+        "n200_fp_count": 6,
+        "neg_acc": 0.95,
+        "past_acc": 1.0,
+        "hoos_acc": 0.9
+      },
+      {
+        "seed": 47,
+        "elapsed_s": 34.18,
+        "orig60_overall": 0.95,
+        "orig60_fp": 1,
+        "n200_overall": 0.875,
+        "n200_in_scope": 0.7,
+        "n200_fp_rate": 0.05,
+        "n200_fp_count": 7,
+        "neg_acc": 0.85,
+        "past_acc": 1.0,
+        "hoos_acc": 0.95
+      },
+      {
+        "seed": 48,
+        "elapsed_s": 33.7,
+        "orig60_overall": 0.9166666666666666,
+        "orig60_fp": 1,
+        "n200_overall": 0.9,
+        "n200_in_scope": 0.75,
+        "n200_fp_rate": 0.03571428571428571,
+        "n200_fp_count": 5,
+        "neg_acc": 0.95,
+        "past_acc": 1.0,
+        "hoos_acc": 0.9
+      },
+      {
+        "seed": 49,
+        "elapsed_s": 35.49,
+        "orig60_overall": 0.9166666666666666,
+        "orig60_fp": 0,
+        "n200_overall": 0.87,
+        "n200_in_scope": 0.6666666666666666,
+        "n200_fp_rate": 0.04285714285714286,
+        "n200_fp_count": 6,
+        "neg_acc": 0.95,
+        "past_acc": 1.0,
+        "hoos_acc": 0.95
+      },
+      {
+        "seed": 50,
+        "elapsed_s": 33.13,
+        "orig60_overall": 0.95,
+        "orig60_fp": 1,
+        "n200_overall": 0.87,
+        "n200_in_scope": 0.7,
+        "n200_fp_rate": 0.05714285714285714,
+        "n200_fp_count": 8,
+        "neg_acc": 0.9,
+        "past_acc": 1.0,
+        "hoos_acc": 0.9
+      },
+      {
+        "seed": 51,
+        "elapsed_s": 34.97,
+        "orig60_overall": 0.9333333333333333,
+        "orig60_fp": 1,
+        "n200_overall": 0.895,
+        "n200_in_scope": 0.7166666666666667,
+        "n200_fp_rate": 0.02857142857142857,
+        "n200_fp_count": 4,
+        "neg_acc": 0.95,
+        "past_acc": 1.0,
+        "hoos_acc": 1.0
+      }
+    ]
+  },
+  "stepc_10seed": {
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ],
+    "summary": {
+      "day4_rollback_rate": 1.0,
+      "day4_rollback_count": 10,
+      "total_seeds": 10,
+      "day7_overall": {
+        "n": 10,
+        "mean": 0.9277777777777778,
+        "sd": 0.02342427896421023,
+        "ci95": 0.016756719724845187,
+        "min": 0.8888888888888888,
+        "max": 0.9444444444444444
+      },
+      "day7_in_scope": {
+        "n": 10,
+        "mean": 0.8916666666666666,
+        "sd": 0.03513641844631529,
+        "ci95": 0.025135079587267743,
+        "min": 0.8333333333333334,
+        "max": 0.9166666666666666
+      },
+      "day7_fp_rate": {
+        "n": 10,
+        "mean": 0.0,
+        "sd": 0.0,
+        "ci95": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    },
+    "runs": [
+      {
+        "seed": 42,
+        "elapsed_s": 48.08,
+        "day4_rb": true,
+        "gen": 6,
+        "overall": 0.9166666666666666,
+        "in_scope": 0.875,
+        "fp": 0,
+        "esc_tot": 12,
+        "fp_rate": 0.0
+      },
+      {
+        "seed": 43,
+        "elapsed_s": 45.3,
+        "day4_rb": true,
+        "gen": 6,
+        "overall": 0.9444444444444444,
+        "in_scope": 0.9166666666666666,
+        "fp": 0,
+        "esc_tot": 12,
+        "fp_rate": 0.0
+      },
+      {
+        "seed": 44,
+        "elapsed_s": 47.16,
+        "day4_rb": true,
+        "gen": 6,
+        "overall": 0.9444444444444444,
+        "in_scope": 0.9166666666666666,
+        "fp": 0,
+        "esc_tot": 12,
+        "fp_rate": 0.0
+      },
+      {
+        "seed": 45,
+        "elapsed_s": 45.63,
+        "day4_rb": true,
+        "gen": 5,
+        "overall": 0.9166666666666666,
+        "in_scope": 0.875,
+        "fp": 0,
+        "esc_tot": 12,
+        "fp_rate": 0.0
+      },
+      {
+        "seed": 46,
+        "elapsed_s": 46.97,
+        "day4_rb": true,
+        "gen": 6,
+        "overall": 0.9444444444444444,
+        "in_scope": 0.9166666666666666,
+        "fp": 0,
+        "esc_tot": 12,
+        "fp_rate": 0.0
+      },
+      {
+        "seed": 47,
+        "elapsed_s": 44.92,
+        "day4_rb": true,
+        "gen": 6,
+        "overall": 0.9444444444444444,
+        "in_scope": 0.9166666666666666,
+        "fp": 0,
+        "esc_tot": 12,
+        "fp_rate": 0.0
+      },
+      {
+        "seed": 48,
+        "elapsed_s": 26.77,
+        "day4_rb": true,
+        "gen": 5,
+        "overall": 0.8888888888888888,
+        "in_scope": 0.8333333333333334,
+        "fp": 0,
+        "esc_tot": 12,
+        "fp_rate": 0.0
+      },
+      {
+        "seed": 49,
+        "elapsed_s": 44.04,
+        "day4_rb": true,
+        "gen": 6,
+        "overall": 0.9444444444444444,
+        "in_scope": 0.9166666666666666,
+        "fp": 0,
+        "esc_tot": 12,
+        "fp_rate": 0.0
+      },
+      {
+        "seed": 50,
+        "elapsed_s": 26.87,
+        "day4_rb": true,
+        "gen": 5,
+        "overall": 0.8888888888888888,
+        "in_scope": 0.8333333333333334,
+        "fp": 0,
+        "esc_tot": 12,
+        "fp_rate": 0.0
+      },
+      {
+        "seed": 51,
+        "elapsed_s": 43.71,
+        "day4_rb": true,
+        "gen": 6,
+        "overall": 0.9444444444444444,
+        "in_scope": 0.9166666666666666,
+        "fp": 0,
+        "esc_tot": 12,
+        "fp_rate": 0.0
+      }
+    ]
+  }
+}

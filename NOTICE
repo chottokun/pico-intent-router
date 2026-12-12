@@ -1,0 +1,36 @@
+pico-intent-router (atto-router-pilot)
+Copyright 2026 chottokun
+
+This product includes software licensed under the Apache License, Version 2.0.
+
+========================================================================
+Third-Party Architecture & Software Attribution
+========================================================================
+
+1. NeuML Atto Architecture Reference (Apache License 2.0)
+   - Source: https://huggingface.co/NeuML/atto-90k-2048d-embeddings
+   - Copyright: NeuML
+   - Notice: The base neural encoder modules (`GatedConvAttentionMixer`,
+     `PhaseGatedMoE`, and the low-rank projection / expansion layout in
+     `src/pico_intent_router/modeling_pico_intent.py`) are derived from and
+     adapted from NeuML's Apache-2.0 licensed `Atto` model implementation.
+   - Modifications: Adapted for a 1024-dimensional Japanese embedding space
+     (`PicoIntentConfig`, `PicoIntentModel`, `PicoIntentForMaskedLM`,
+     `PicoIntentForSequenceClassification`), integrated with unpadded
+     batch=1 inference, ONNX FP32 export, asymmetric dual-lane routing, and
+     Nightly Dreaming continual boundary adaptation.
+   - Disclaimer: `PicoIntent-JA-90` (`models/pico_intent_ja_90.*`) is NOT an
+     official NeuML model. Its tokenizer and weights were trained
+     independently from scratch on Japanese corpora.
+
+========================================================================
+Pretraining Data & Teacher Model Provenance (Model Weights: CC BY-SA 4.0)
+========================================================================
+
+The pretrained weights in `models/` are licensed separately under Creative
+Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0); see
+`models/LICENSE-WEIGHTS.txt` and `models/MODEL_CARD.md`.
+
+- Japanese Wikipedia (`wikimedia/wikipedia`, 20231101.ja): CC BY-SA 4.0
+- JSNLI (`shunk031/jsnli`, with-filtering): CC BY-SA 4.0
+- Teacher model (`cl-nagoya/ruri-v3-310m`): Apache License 2.0

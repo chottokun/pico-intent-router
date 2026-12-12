@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, model weights, or findings in your research, please cite it as below."
+title: "pico-intent-router: Self-Learning Physical AI Intent Router with an Ultra-Lightweight 90K-Parameter Japanese Embedding Model"
+version: "0.3.2"
+date-released: "2026-12-09"
+license: "Apache-2.0"
+authors:
+  - alias: "chottokun"
+keywords:
+  - physical-ai
+  - intent-routing
+  - continual-learning
+  - small-language-models
+  - japanese-nlp
+  - onnx-runtime
+  - system-1-system-2
+abstract: >-
+  A reproducible System 2 -> System 1 cognitive compiler and ultra-lightweight
+  Japanese intent router for Physical AI, combining a 90,912-parameter Japanese
+  embedding model (PicoIntent-JA-90), character N-gram BM25s-MaxP, a negative
+  suppression bank, two-transaction Nightly Dreaming with Boundary Canary Gate,
+  and FP32 ONNX Runtime inference (~0.45 ms end-to-end on CPU).

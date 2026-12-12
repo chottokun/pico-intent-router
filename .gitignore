@@ -1,0 +1,27 @@
+# Python / build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# Testing / caches
+.pytest_cache/
+.cache_pretrain/
+.mypy_cache/
+.ruff_cache/
+
+# Temporary outputs & local cartridges
+.tmp_verify_cartridge/
+tmp_cartridge_out/
+pretrain_out/
+*.tmp
+*.log
+
+# Virtual environments & OS files
+.venv/
+venv/
+.DS_Store
+Thumbs.db

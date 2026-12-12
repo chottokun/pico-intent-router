@@ -1,0 +1,150 @@
+{
+  "version": "1.0",
+  "l0_safety_keywords": {
+    "emergency_stop": [
+      "止まれ",
+      "とまれ",
+      "ストップ",
+      "緊急停止",
+      "非常停止",
+      "停止して"
+    ],
+    "release_safe": [
+      "離して",
+      "はなして",
+      "手を離して"
+    ]
+  },
+  "deictic_patterns": [
+    "これ",
+    "それ",
+    "あれ",
+    "どれ",
+    "ここ",
+    "そこ",
+    "あそこ",
+    "あっち",
+    "こっち",
+    "そっち",
+    "向こう",
+    "手前",
+    "奥の",
+    "赤い方",
+    "青い方",
+    "同じの",
+    "もうちょっと",
+    "もう少し"
+  ],
+  "skills": [
+    {
+      "skill_id": "pause_motion",
+      "condition": "always",
+      "description_ja": "現在の移動や作業を一時停止してその場で待機する",
+      "examples_ja": [
+        "ちょっと待って",
+        "いったん止めて",
+        "一時停止して",
+        "そこで待機して"
+      ]
+    },
+    {
+      "skill_id": "resume_motion",
+      "condition": "paused == true",
+      "description_ja": "一時停止していた作業や移動を再開する",
+      "examples_ja": [
+        "続けて",
+        "作業を再開して",
+        "もういいよ、動いて",
+        "再開お願い"
+      ]
+    },
+    {
+      "skill_id": "return_to_dock",
+      "condition": "always",
+      "description_ja": "作業を切り上げて充電ドックや定位置へ帰還する",
+      "examples_ja": [
+        "充電ドックに戻って",
+        "おうち帰って",
+        "充電しに戻って",
+        "ドックへ帰還"
+      ]
+    },
+    {
+      "skill_id": "report_status",
+      "condition": "always",
+      "description_ja": "現在のバッテリー残量や現在位置や作業状況を報告する",
+      "examples_ja": [
+        "バッテリーいくつ？",
+        "今どこにいる？",
+        "現在の状態を教えて",
+        "電池残量は？"
+      ]
+    },
+    {
+      "skill_id": "cancel_task",
+      "condition": "always",
+      "description_ja": "指示を取り消して現在のタスクを完全に中止する",
+      "examples_ja": [
+        "やっぱりやめて",
+        "キャンセルして",
+        "今の指示はなし",
+        "タスクを中止"
+      ]
+    },
+    {
+      "skill_id": "approach_target",
+      "condition": "holding == false",
+      "description_ja": "指定された部屋や棚や場所の前まで移動する",
+      "examples_ja": [
+        "キッチンの前へ行って",
+        "A-3棚に移動して",
+        "玄関まで来て",
+        "作業台に向かって"
+      ]
+    },
+    {
+      "skill_id": "pick_object",
+      "condition": "holding == false",
+      "description_ja": "指定された物や荷物や箱を掴んで持ち上げる",
+      "examples_ja": [
+        "ペットボトルを拾って",
+        "A-3の箱を取って",
+        "机のコップを掴んで",
+        "荷物を回収して"
+      ]
+    },
+    {
+      "skill_id": "place_object",
+      "condition": "holding == true",
+      "description_ja": "把持している物を指定された机や棚や台の上に置く",
+      "examples_ja": [
+        "テーブルに置いて",
+        "棚の上に戻して",
+        "作業台に降ろして",
+        "デスクに配置して"
+      ]
+    },
+    {
+      "skill_id": "hand_over",
+      "condition": "holding == true",
+      "description_ja": "把持している物を目の前の人に安全に手渡す",
+      "examples_ja": [
+        "ちょうだい",
+        "こっちに渡して",
+        "はい、持ってて",
+        "私に手渡して"
+      ]
+    },
+    {
+      "skill_id": "operate_appliance",
+      "condition": "has_appliance == true",
+      "description_ja": "部屋やゾーン内の照明やエアコンなどの家電を操作する",
+      "examples_ja": [
+        "リビングの電気つけて",
+        "エアコン消して",
+        "照明を暗くして",
+        "空調を入れて"
+      ]
+    }
+  ]
+}
