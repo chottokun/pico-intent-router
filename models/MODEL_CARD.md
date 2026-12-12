@@ -16,6 +16,7 @@
 | `pico_intent_ja_90.safetensors` | 汎用蒸留版ベース重み（PyTorch / SafeTensors） | ~366 KB | 再現実験スクリプト（Step C / N=200 / 監査）の標準入力 |
 | `pico_intent_ja_90_general_fp32.onnx` | **標準 ONNX（本線 / Primary）**: 汎用蒸留版 FP32 ONNX（MaxPooling + L2Norm 込み） | ~693 KB | `pico_intent_ja_90.safetensors` とコサイン類似度 `1.000000` 一致（CPU p50 約 0.21 ms）。CLI デモ・パリティ検証・通常利用はこちらを使用 |
 | `pico_intent_ja_90_sts_fp32.onnx` | **参考・比較用（Optional）**: STS 特化版 FP32 ONNX | ~605 KB | Stage 0 MASSIVE 18 / STS 比較実験用の別学習・別重みチェックポイント（標準入力ではない） |
+| `PROVENANCE.json` | モデル・トークナイザーの来歴・学習設定メタデータ | — | 各成果物の由来・ハイパーパラメータ記録用 |
 | `SHA256SUMS.txt` | 各モデルファイルの SHA-256 チェックサム | — | 改ざん・破損検証用 |
 
 ## 3. 学習データ由来とライセンス

@@ -38,6 +38,7 @@ pico-intent-router/
 ├── models/
 │   ├── MODEL_CARD.md                        # モデル由来・ライセンス・ONNX 2種の仕様
 │   ├── LICENSE-WEIGHTS.txt                  # 重み用 CC BY-SA 4.0 ライセンス表記
+│   ├── PROVENANCE.json                      # モデル・トークナイザーの来歴・学習設定メタデータ
 │   ├── SHA256SUMS.txt                       # 全重みファイルの SHA-256 チェックサム
 │   ├── pico_intent_ja_sp.model              # SentencePiece トークナイザー (~283 KB)
 │   ├── pico_intent_ja_90.safetensors        # 汎用蒸留版ベース重み (~366 KB) [標準入力]

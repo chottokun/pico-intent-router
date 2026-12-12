@@ -113,7 +113,7 @@
       "training_script": null,
       "provenance_certainty": {
         "documented_in_repo": "models/MODEL_CARD.md and models/README.txt describe this as an optional Stage 0 MASSIVE 18 / STS comparison checkpoint with separate weights.",
-        "unconfirmed_actual_run_params": "Training script, dataset hyperparameters, and ONNX export script for this STS-specialized checkpoint are not included in training/ (生成スクリプト未収録 / not bundled in repository)."
+        "unconfirmed_actual_run_params": "Training script, dataset hyperparameters, and ONNX export script for this STS-specialized checkpoint are not included in training/ (not bundled in repository)."
       }
     }
   ]
