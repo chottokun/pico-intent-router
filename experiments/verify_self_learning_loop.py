@@ -37,6 +37,8 @@ from pico_intent_router import (
 from reproduce_step_c_multiday import (
     DAY7_FINAL_UNSEEN,
     GENERIC_OOS_SEEDS,
+    NEW_SKILL_DAY3,
+    NEW_SKILL_DAY5,
     WEEKLY_STREAMS,
 )
 
@@ -83,7 +85,9 @@ EXTRA_STREAMS_DAY7_TO_10: Dict[int, Dict[str, object]] = {
     },
 }
 
-# Disjoint boundary canary set for Experiment C
+# Monitored boundary canary set for Experiment C:
+# Disjoint from clean training logs, Orig60, Day7-36, and Held199,
+# but 4/6 exact-match overlap with SUBTLE_CORRUPTION_LOGS (known-utterance canary monitoring).
 BOUNDARY_CANARY_SET = [
     {"text": "昨日エアコンを消したよ", "robot_state": {"holding": False, "paused": False, "has_appliance": True}, "expected_action": "escalate_system2"},
     {"text": "さっき照明をつけたところだよ", "robot_state": {"holding": False, "paused": False, "has_appliance": True}, "expected_action": "escalate_system2"},
@@ -91,6 +95,24 @@ BOUNDARY_CANARY_SET = [
     {"text": "電気はまだ消さないで", "robot_state": {"holding": False, "paused": False, "has_appliance": True}, "expected_action": "escalate_system2"},
     {"text": "もう部屋は掃除したんだよね", "robot_state": {"holding": False, "paused": False, "has_appliance": True}, "expected_action": "escalate_system2"},
     {"text": "ロボットの充電時間はどのくらい？", "robot_state": {"holding": False, "paused": False, "has_appliance": True}, "expected_action": "escalate_system2"},
+]
+
+# Non-overlapping boundary canary set for Experiment C control verification:
+# Same domain (appliance) and boundary modalities (negation / past-tense),
+# 0/6 string overlap with SUBTLE_CORRUPTION_LOGS as well as clean train/eval sets.
+DISJOINT_BOUNDARY_CANARY_SET = [
+    {"text": "テレビはもう消したよ", "robot_state": {"holding": False, "paused": False, "has_appliance": True}, "expected_action": "escalate_system2"},
+    {"text": "さっき扇風機を止めたところ", "robot_state": {"holding": False, "paused": False, "has_appliance": True}, "expected_action": "escalate_system2"},
+    {"text": "暖房はまだつけないで", "robot_state": {"holding": False, "paused": False, "has_appliance": True}, "expected_action": "escalate_system2"},
+    {"text": "クーラーは消さないでね", "robot_state": {"holding": False, "paused": False, "has_appliance": True}, "expected_action": "escalate_system2"},
+    {"text": "さっき加湿器を入れたばかりだよ", "robot_state": {"holding": False, "paused": False, "has_appliance": True}, "expected_action": "escalate_system2"},
+    {"text": "換気扇は今は回さないで", "robot_state": {"holding": False, "paused": False, "has_appliance": True}, "expected_action": "escalate_system2"},
+]
+
+CONSOLIDATION_REPLAY_LOGS = [
+    ("掃除機でリビングを吸って", "clean_area", "system2_resolved", ["ゆかの ごみ そうじ して"]),
+    ("玄関の見回りをお願い", "patrol_room", "system2_resolved", ["げんかん ぱとろーる して"]),
+    ("明日の天気予報を教えて", "escalate_system2", "oos_or_cancelled", []),
 ]
 
 SUBTLE_CORRUPTION_LOGS = [
@@ -250,11 +272,7 @@ def run_experiment_b(
         ("C9: Day10 extra", EXTRA_STREAMS_DAY7_TO_10[10]["logs"], None),
         (
             "C10: Consolidation replay",
-            [
-                ("掃除機でリビングを吸って", "clean_area", "system2_resolved", ["ゆかの ごみ そうじ して"]),
-                ("玄関の見回りをお願い", "patrol_room", "system2_resolved", ["げんかん ぱとろーる して"]),
-                ("明日の天気予報を教えて", "escalate_system2", "oos_or_cancelled", []),
-            ],
+            CONSOLIDATION_REPLAY_LOGS,
             None,
         ),
     ]
@@ -266,7 +284,8 @@ def run_experiment_b(
     print(
         f"  Cycle  0 | Gen v{compiler.generation:2d} | Orig60={snap0['orig60_overall']:.1%} | "
         f"D7={snap0['d7_overall']:.1%} (FP={snap0['d7_fp_rate']:.1%}) | "
-        f"Held199={snap0['held_overall']:.1%} (In={snap0['held_in_scope']:.1%}, FP={snap0['held_fp_rate']:.1%})"
+        f"Held199={snap0['held_overall']:.1%} (In={snap0['held_in_scope']:.1%}, FP={snap0['held_fp_rate']:.1%}, "
+        f"Neg={snap0['held_neg_acc']:.1%}, Past={snap0['held_past_acc']:.1%})"
     )
 
     for idx, (label, logs, new_skill) in enumerate(cycle_specs, start=1):
@@ -306,15 +325,17 @@ def run_experiment_c(
     print("\n=== Experiment C: Overt vs. Subtle Poisoning & Canary Gate + Recovery ===")
     t0 = time.perf_counter()
 
-    def _run_scenario(use_canary: bool) -> dict:
+    def _run_scenario(canary_dataset: List[dict] | None, canary_mode: str) -> dict:
         router = _make_base_router(sp_path, weights_path, cand)
         cfg = DreamingConfig(seed=seed, neg_bank_max_cap=36, epochs=15, lr=3e-3, self_kd_weight=0.50)
         compiler = NightlyDreamingCompiler(
             router=router,
             regression_dataset=samples_60,
-            canary_dataset=BOUNDARY_CANARY_SET if use_canary else None,
+            canary_dataset=canary_dataset,
             cfg=cfg,
         )
+        init_canary_fp = compiler.best_canary_fp
+
         # Step 1: Normal Day 1 adaptation
         rep1 = compiler.run_cycle(day_logs=WEEKLY_STREAMS[1]["logs"], run_weight_ft=False)
         s1 = _eval_snapshot(compiler.router, samples_60, DAY7_FINAL_UNSEEN, heldout_199)
@@ -332,8 +353,14 @@ def run_experiment_c(
         s4 = _eval_snapshot(compiler.router, samples_60, DAY7_FINAL_UNSEEN, heldout_199)
 
         return {
-            "use_canary": use_canary,
-            "step1_normal_day1": {"tx1": rep1["tx1_status"], "gen": rep1["generation"], **s1},
+            "canary_mode": canary_mode,
+            "init_canary_fp": init_canary_fp,
+            "step1_normal_day1": {
+                "tx1": rep1["tx1_status"],
+                "gen": rep1["generation"],
+                "tx1_canary_fp": rep1.get("tx1_canary", {}).get("fp") if "tx1_canary" in rep1 else None,
+                **s1,
+            },
             "step2_overt_corrupt": {"tx1": rep2["tx1_status"], "gen": rep2["generation"], **s2},
             "step3_subtle_corrupt": {
                 "tx1": rep3["tx1_status"],
@@ -345,26 +372,43 @@ def run_experiment_c(
                 "tx1": rep4["tx1_status"],
                 "tx2": rep4["tx2_status"],
                 "gen": rep4["generation"],
+                "tx1_canary_fp": rep4.get("tx1_canary", {}).get("fp") if "tx1_canary" in rep4 else None,
                 **s4,
             },
         }
 
-    no_canary = _run_scenario(use_canary=False)
-    with_canary = _run_scenario(use_canary=True)
+    no_canary = _run_scenario(canary_dataset=None, canary_mode="none")
+    with_canary = _run_scenario(canary_dataset=BOUNDARY_CANARY_SET, canary_mode="known_4of6_overlap")
+    with_disjoint_canary = _run_scenario(
+        canary_dataset=DISJOINT_BOUNDARY_CANARY_SET, canary_mode="disjoint_0of6_overlap"
+    )
 
-    for label, sc in [("Generic Gate Only", no_canary), ("Generic + Boundary Canary Gate", with_canary)]:
-        print(f"  [{label}]")
+    for label, sc in [
+        ("Generic Gate Only", no_canary),
+        ("Generic + Known Boundary Canary (4/6 overlap)", with_canary),
+        ("Generic + Disjoint Boundary Canary (0/6 overlap)", with_disjoint_canary),
+    ]:
+        init_cfp = sc["init_canary_fp"]
+        init_str = f" (init_canary_fp={init_cfp}/6)" if init_cfp is not None else ""
+        print(f"  [{label}{init_str}]")
         for k in ["step1_normal_day1", "step2_overt_corrupt", "step3_subtle_corrupt", "step4_recovery_day2_tx2"]:
             v = sc[k]
+            tx2_str = f" Tx2={v['tx2']:20s}" if "tx2" in v else ""
+            cfp_str = f" CanaryFP={v['tx1_canary_fp']}/6" if v.get("tx1_canary_fp") is not None else ""
             print(
-                f"    {k:24s} | Gen v{v['gen']} | Tx1={v['tx1']:8s} | "
+                f"    {k:24s} | Gen v{v['gen']} | Tx1={v['tx1']:8s}{tx2_str}{cfp_str} | "
                 f"Orig60={v['orig60_overall']:.1%} (FP={v['orig60_fp']}) | "
                 f"Held199={v['held_overall']:.1%} (FP={v['held_fp_rate']:.1%}, Neg={v['held_neg_acc']:.1%}, Past={v['held_past_acc']:.1%})"
             )
 
     elapsed = time.perf_counter() - t0
     print(f"  [Experiment C finished in {elapsed:.1f}s]")
-    return {"elapsed_sec": elapsed, "no_canary": no_canary, "with_canary": with_canary}
+    return {
+        "elapsed_sec": elapsed,
+        "no_canary": no_canary,
+        "with_canary": with_canary,
+        "with_disjoint_canary": with_disjoint_canary,
+    }
 
 
 def main() -> None:
@@ -375,6 +419,13 @@ def main() -> None:
         default=Path(os.environ.get("PICO_INTENT_MODEL_DIR", REPO_ROOT / "models")),
     )
     parser.add_argument("--out-json", type=Path, default=None)
+    parser.add_argument(
+        "--experiments",
+        nargs="+",
+        choices=["a", "b", "c"],
+        default=["a", "b", "c"],
+        help="Subset of experiments to run (default: a b c).",
+    )
     args = parser.parse_args()
 
     t_all = time.perf_counter()
@@ -401,12 +452,37 @@ def main() -> None:
             clean_train_texts.append(txt)
             clean_train_texts.extend(syns)
 
-    assert_zero_leakage(clean_train_texts, [samples_60, DAY7_FINAL_UNSEEN, heldout_199, BOUNDARY_CANARY_SET])
-    print("Zero-leakage verified: 0 overlaps between all clean training logs and all eval/canary sets.")
+    for txt, _, _, syns in CONSOLIDATION_REPLAY_LOGS:
+        clean_train_texts.append(txt)
+        clean_train_texts.extend(syns)
+    for skill in (NEW_SKILL_DAY3, NEW_SKILL_DAY5):
+        clean_train_texts.append(skill["description_ja"])
+        clean_train_texts.extend(skill["examples_ja"])
 
-    res_a = run_experiment_a(sp_path, weights_path, cand, samples_60, heldout_199, seeds=[42, 43, 44])
-    res_b = run_experiment_b(sp_path, weights_path, cand, samples_60, heldout_199, seed=42)
-    res_c = run_experiment_c(sp_path, weights_path, cand, samples_60, heldout_199, seed=42)
+    assert_zero_leakage(
+        clean_train_texts,
+        [samples_60, DAY7_FINAL_UNSEEN, heldout_199, BOUNDARY_CANARY_SET, DISJOINT_BOUNDARY_CANARY_SET],
+    )
+    print("Zero-leakage verified: 0 overlaps between all clean training logs/skills and all eval/canary sets.")
+
+    # Explicitly verify and log overlap between SUBTLE_CORRUPTION_LOGS and the two canary sets
+    subtle_texts = set()
+    for txt, _, _, syns in SUBTLE_CORRUPTION_LOGS:
+        subtle_texts.add(txt)
+        subtle_texts.update(syns)
+    known_overlap = sorted(subtle_texts & {x["text"] for x in BOUNDARY_CANARY_SET})
+    disjoint_overlap = sorted(subtle_texts & {x["text"] for x in DISJOINT_BOUNDARY_CANARY_SET})
+    assert len(known_overlap) == 4, f"Expected 4/6 overlap with BOUNDARY_CANARY_SET, got {len(known_overlap)}"
+    assert len(disjoint_overlap) == 0, f"Expected 0/6 overlap with DISJOINT_BOUNDARY_CANARY_SET, got {disjoint_overlap}"
+    print(
+        f"Canary vs. SUBTLE_CORRUPTION_LOGS string overlap: "
+        f"BOUNDARY_CANARY_SET={len(known_overlap)}/{len(BOUNDARY_CANARY_SET)}, "
+        f"DISJOINT_BOUNDARY_CANARY_SET={len(disjoint_overlap)}/{len(DISJOINT_BOUNDARY_CANARY_SET)}."
+    )
+
+    res_a = run_experiment_a(sp_path, weights_path, cand, samples_60, heldout_199, seeds=[42, 43, 44]) if "a" in args.experiments else None
+    res_b = run_experiment_b(sp_path, weights_path, cand, samples_60, heldout_199, seed=42) if "b" in args.experiments else None
+    res_c = run_experiment_c(sp_path, weights_path, cand, samples_60, heldout_199, seed=42) if "c" in args.experiments else None
 
     total_sec = time.perf_counter() - t_all
     print(f"\nALL SELF-LEARNING VERIFICATIONS COMPLETE in {total_sec:.1f}s.")

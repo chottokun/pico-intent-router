@@ -28,12 +28,13 @@
 ## 2. 再現コマンドと実行条件
 
 ```bash
-PYTHONPATH=src:experiments .venv/bin/python experiments/verify_self_learning_loop.py --model-dir ./models
+PYTHONPATH=src:experiments python3 experiments/verify_self_learning_loop.py --model-dir ./models
 ```
 
-- **実行環境**: ローカル CPU（`models/pico_intent_ja_90.safetensors` 読取専用、`.venv` CPU PyTorch）
-- **総実行時間**: `499.1 s`（実験 A `208.7 s`、実験 B `228.4 s`、実験 C `62.0 s`）
-- **ゼロリーク保証**: `assert_zero_leakage` により、全クリーン学習ログ（`WEEKLY_STREAMS` 正常日 + `EXTRA_STREAMS_DAY7_TO_10` + `GENERIC_OOS_SEEDS`）と全評価セット（`Orig 60`, `Day7-36`, 独立 `Held199`, `BOUNDARY_CANARY_SET`）の文字列重複 **0 件**を確認済み。なお、`Held199` は `data/eval_physical_ai_v2_200.jsonl`（200 件）から `Orig 60` と重複する 1 件を除外した 199 件である。
+- **実行環境**: ローカル CPU（`models/pico_intent_ja_90.safetensors` 読取専用、ローカル `.venv` CPU PyTorch で実行）
+- **実行時間**: 実験 A `208.7 s`、実験 B `228.4 s`、実験 C（対照追加後 3 条件）`74.3 s`（合計 `511.4 s` 相当）
+- **ゼロリーク保証**: `assert_zero_leakage` により、全クリーン学習ログ・スキル定義（`WEEKLY_STREAMS` 正常日 + `EXTRA_STREAMS_DAY7_TO_10` + `CONSOLIDATION_REPLAY_LOGS` + `GENERIC_OOS_SEEDS` + `NEW_SKILL_DAY3/5` の `description_ja`/`examples_ja`）と全評価・カナリア集合（`Orig 60`, `Day7-36`, 独立 `Held199`, `BOUNDARY_CANARY_SET`, `DISJOINT_BOUNDARY_CANARY_SET`）の文字列重複 **0 件**を確認済み。なお、`Held199` は `data/eval_physical_ai_v2_200.jsonl`（200 件）から `Orig 60` と重複する 1 件を除外した 199 件である。
+- **カナリアと微細汚染ログの重複明示**: `BOUNDARY_CANARY_SET`（6 件）は上記の通りクリーン学習・評価集合とは独立だが、`SUBTLE_CORRUPTION_LOGS` とは **4/6 件が文字列完全一致**する既知表現カナリアである。未知表現への対照検証として、汚染ログとも **0/6 件一致**（完全非重複）の同種カナリア `DISJOINT_BOUNDARY_CANARY_SET`（6 件）も併せて実測した。
 
 ---
 
@@ -63,7 +64,7 @@ PYTHONPATH=src:experiments .venv/bin/python experiments/verify_self_learning_loo
 
 | Cycle | Gen | Tx-1 / Tx-2 判定 | Orig 60 | Day7-36 (FP) | Held199 Overall | Held199 InScope | Held199 FP | 否定 / 過去形 |
 | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **0** | v0 | BASE | 95.0% | 44.4% (41.7%) | 51.3% | 41.7% | 44.6% | — |
+| **0** | v0 | BASE | 95.0% | 44.4% (41.7%) | 51.3% | 41.7% | 44.6% | 35.0% / 20.0% |
 | **1** | v2 | Tx1=PROMOTED / Tx2=PROMOTED | 96.7% | 66.7% (16.7%) | 59.3% | 53.3% | 38.1% | 25.0% / 35.0% |
 | **2** | v3 | Tx1=PROMOTED / **Tx2=ROLLBACK** | 98.3% | 80.6% (8.3%) | 62.8% | 58.3% | 35.3% | 25.0% / 30.0% |
 | **3** | v4 | Tx1=PROMOTED / **Tx2=ROLLBACK** | 96.7% | 88.9% (0.0%) | 65.3% | 63.3% | 33.8% | 25.0% / 30.0% |
@@ -84,12 +85,15 @@ PYTHONPATH=src:experiments .venv/bin/python experiments/verify_self_learning_loo
 
 | ゲート設定 | Step 1: 正常 Day 1 | Step 2: 露骨汚染 (Day 4) | Step 3: 微細境界汚染 (否定・過去形誤ラベル) | Step 4: 回復 (Day 2 + Tx-2) |
 | :--- | :--- | :--- | :--- | :--- |
-| **通常ゲートのみ (`Orig 60`)** | `Tx1=PROMOTED` (Gen v1)<br>Held199=54.8% (FP 44.6%, Neg 30.0%, Past 20.0%) | `Tx1=ROLLBACK` (Gen v1)<br>完全阻止・無劣化 | **`Tx1=PROMOTED` (Gen v2 / 素通り)**<br>Held199=52.8% (**FP 47.5%, Neg 20.0%, Past 15.0%**) | `Tx1=PROMOTED` (Gen v3)<br>Held199=57.8% (Neg 15.0%, Past 10.0%) |
-| **通常 + 境界カナリア (`N=6`)** | `Tx1=PROMOTED` (Gen v1)<br>Held199=54.8% (FP 44.6%, Neg 30.0%, Past 20.0%) | `Tx1=ROLLBACK` (Gen v1)<br>完全阻止・無劣化 | **`Tx1=ROLLBACK` (Gen v1 / 阻止)**<br>Held199=54.8% (**FP 44.6%, Neg 30.0%, Past 20.0%**) | `Tx1=PROMOTED` (Gen v2)<br>Held199=**60.3%** (FP 38.1%, Neg 25.0%, Past 15.0%) |
+| **通常ゲートのみ (`Orig 60`)** | `Tx1=PROMOTED` (Gen v1)<br>Held199=54.8% (FP 44.6%, Neg 30.0%, Past 20.0%) | `Tx1=ROLLBACK` (Gen v1)<br>完全阻止・無劣化 | **`Tx1=PROMOTED` (Gen v2 / 素通り)**<br>Held199=52.8% (**FP 47.5%, Neg 20.0%, Past 15.0%**) | `Tx1=PROMOTED / Tx2=ROLLBACK (Tx-1 kept)` (Gen v3)<br>Held199=57.8% (FP 41.0%, Neg 15.0%, Past 10.0%) |
+| **通常 + 既知境界カナリア (`N=6`, 汚染と 4/6 一致)** | `Tx1=PROMOTED` (Gen v1, CanaryFP 3/6)<br>Held199=54.8% (FP 44.6%, Neg 30.0%, Past 20.0%) | `Tx1=ROLLBACK` (Gen v1)<br>完全阻止・無劣化 | **`Tx1=ROLLBACK` (Gen v1 / 阻止, CanaryFP 4/6)**<br>Held199=54.8% (**FP 44.6%, Neg 30.0%, Past 20.0%**) | `Tx1=PROMOTED / Tx2=ROLLBACK (Tx-1 kept)` (Gen v2, CanaryFP 3/6)<br>Held199=**60.3%** (FP 38.1%, Neg 25.0%, Past 15.0%) |
+| **通常 + 非重複カナリア (`N=6`, 汚染と 0/6 一致・対照)** | `Tx1=ROLLBACK` (Gen v0, CanaryFP 3/6 > 初期 2/6)<br>Held199=51.3% (FP 44.6%, Neg 35.0%, Past 20.0%) | `Tx1=ROLLBACK` (Gen v0)<br>完全阻止・無劣化 | **`Tx1=ROLLBACK` (Gen v0 / 阻止, CanaryFP 6/6)**<br>Held199=51.3% (FP 44.6%, Neg 35.0%, Past 20.0%) | `Tx1=ROLLBACK / Tx2=SKIPPED` (Gen v0, CanaryFP 3/6)<br>Held199=51.3% (FP 44.6%, Neg 35.0%, Past 20.0%) |
 
-- **観察事実**:
+- **観察事実と適用範囲**:
   - 露骨な汚染（Day 4 型）は通常ゲートのみで確実にロールバックされる。
-  - 否定・過去形発話を誤ラベル化した微細汚染は、それらを十分に含まない `Orig 60` 単独ゲートを**素通り**し、独立 `Held199` の境界性能を悪化させた（回復サイクル後も後遺症が残存）。一方、わずか 6 件の独立 `BOUNDARY_CANARY_SET` を併用した場合は **Tx-1 で即座にロールバック阻止**され、続く正常サイクルで健全に `Gen v2` へ成長した。
+  - 否定・過去形発話を誤ラベル化した微細汚染は、それらを十分に含まない `Orig 60` 単独ゲートを**素通り**し、独立 `Held199` の境界性能を悪化させた（回復サイクル後も後遺症が残存）。
+  - **既知境界カナリア（`BOUNDARY_CANARY_SET`、汚染ログと 4/6 一致）**: カナリア監視リストに登録済みの既知境界発話に対する誤ラベル混入を **Tx-1 で即座にロールバック阻止**し、続く正常サイクルで健全に `Gen v2` へ成長した（`Tx2` は回帰ゲートにより `ROLLBACK (Tx-1 kept)`）。ただし、この結果は「**カナリア監視リスト登録済みの既知境界発話への誤ラベル混入の遮断**」を示すものであり、未知の微細汚染表現への汎化検知を実証するものではない。
+  - **非重複カナリア対照（`DISJOINT_BOUNDARY_CANARY_SET`、汚染ログと 0/6 一致）**: 初期状態（Day 0）で `init_canary_fp=2/6` であったため、Step 3 の微細汚染（`CanaryFP=6/6`）は阻止した一方、**正常な Day 1・Day 2 の家電操作正例追加でも `CanaryFP=3/6 > 2/6` となり過剰ロールバック（`Gen v0` 停止）**を起こした。また、初期 FP が高い場合（例: `4/6`）は `canary_fp <= best_canary_fp` で差が出ず素通りし得るため、境界適応前の初期段階において少数の非重複カナリア単独で「未知の微細汚染」を安定検知・区別することには限界がある。
 
 ---
 
@@ -97,4 +101,4 @@ PYTHONPATH=src:experiments .venv/bin/python experiments/verify_self_learning_loo
 
 1. **自己学習ループは、通常ゲート＋Tx-2 ロールバック＋L2-SP/SelfKD の組合せにより、長期（10 サイクル）回しても破局的忘却を起こさず安定動作する**。
 2. **「ログに現れない境界は育たない」**: Step C 相当の通常ログだけでは `Day7-36` は 93.5% まで伸びるが、否定・過去形のような境界棄却は改善しない（実験 A）。境界負例がストリームに入った段階で初めて棄却率が改善する（実験 B Cycle 7 以降）。
-3. **境界カナリアゲートの併用が必須級**: 汎用回帰ゲート単独では微細な境界ラベル汚染を素通りさせるため、実運用では `canary_dataset` に否定・過去形・類似語彙 OOS を含めて監視することが不可欠である（実験 C）。
+3. **境界カナリアゲートの役割と適用範囲**: 汎用回帰ゲート単独では微細な境界ラベル汚染を素通りさせるため、`canary_dataset` に否定・過去形・類似語彙 OOS を登録して監視することが有効である（実験 C）。ただし、境界適応前の少数カナリアは「監視リスト登録済みの既知境界発話への誤ラベル混入の遮断」および「境界適応後の回帰監視」として位置づけるべきであり、未知の微細汚染表現に対する万能な汎化検知器ではない。
