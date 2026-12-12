@@ -19,4 +19,4 @@ abstract: >-
   Japanese intent router for Physical AI, combining a 90,912-parameter Japanese
   embedding model (PicoIntent-JA-90), character N-gram BM25s-MaxP, a negative
   suppression bank, two-transaction Nightly Dreaming with Boundary Canary Gate,
-  and FP32 ONNX Runtime inference (~0.45 ms end-to-end on CPU).
+  and FP32 ONNX Runtime inference (0.705 ms end-to-end on CPU in 2026-12-12 rerun; ~0.45 ms in v2.1 audit env, batch=1).
