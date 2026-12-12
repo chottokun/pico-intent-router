@@ -9,7 +9,7 @@ NeuML 社の英語向け極小埋め込みモデル構造（`Atto`）を参照�
 - **モデルカード & ライセンス**: [models/MODEL_CARD.md](models/MODEL_CARD.md) / [models/LICENSE-WEIGHTS.txt](models/LICENSE-WEIGHTS.txt) / [NOTICE](NOTICE)
 - **ゼロからのベースモデル学習手順**: [training/README.md](training/README.md)
 
-> **English Summary**: `pico-intent-router` is a self-learning System 2 → System 1 intent router for Japanese Physical AI built on a custom **90,912-parameter** Japanese embedding model (`PicoIntent-JA-90`, ~366 KB; architecture adapted from NeuML's Apache-2.0 `Atto`, tokenizer and weights trained independently from scratch on Japanese Wikipedia + JSNLI). Combining an asymmetric dual-lane retriever (90K semantic mean + char 2–3gram `BM25s-MaxP` + negative suppression bank) with two-transaction Nightly Dreaming (`L2-SP + SelfKD` + Boundary Canary Gate) achieves **88.2±0.8% Overall / 4.8±0.3% FP** on N=200 boundary tests (outperforming 404× larger frozen `ruri-v3-30m` at 15.0% FP) and **0.450 ms** end-to-end CPU routing via FP32 ONNX (`100%` parity with PyTorch). Full 3-stage from-scratch training scripts (`training/`), audits (`experiments/`), and interactive CLI demo (`examples/demo_cli.py`) are included. Code: **Apache-2.0**; Weights: **CC BY-SA 4.0**.
+> **English Summary**: `pico-intent-router` is a self-learning System 2 → System 1 intent router for Japanese Physical AI built on a custom **90,912-parameter** Japanese embedding model (`PicoIntent-JA-90`, ~366 KB; architecture adapted from NeuML's Apache-2.0 `Atto`, tokenizer and weights trained independently from scratch on Japanese Wikipedia + JSNLI). Combining an asymmetric dual-lane retriever (90K semantic mean + char 2–3gram `BM25s-MaxP` + negative suppression bank) with two-transaction Nightly Dreaming (`L2-SP + SelfKD` + Boundary Canary Gate) achieves **88.2±0.8% Overall / 4.8±0.3% FP** on N=200 boundary tests (outperforming 404× larger frozen, non-fine-tuned `ruri-v3-30m` at 15.0% FP) and **0.450 ms** end-to-end CPU routing via FP32 ONNX (`100%` parity with PyTorch). Full 3-stage from-scratch training scripts (`training/`), audits (`experiments/`), and interactive CLI demo (`examples/demo_cli.py`) are included. Code: **Apache-2.0**; Weights: **CC BY-SA 4.0**.
 
 > **ベースモデルの帰属・ライセンスに関する注記**:
 > - 本パッケージで用いる `PicoIntent-JA-90`（`pico_intent_ja_90.safetensors`）は **NeuML 社公式の学習済みモデルではありません**。NeuML の英語向け極小モデル構造（`NeuML/atto-90k-2048d-embeddings`, Apache-2.0）の設計思想を参考にしつつ、埋め込み次元（1024d）・日本語トークナイザー（SentencePiece Unigram `vocab=3,072`, `byte_fallback=True`）・事前学習（日本語 Wikipedia 6 万件）および汎用蒸留（`cl-nagoya/ruri-v3-310m` × JSNLI）を独自に構築・学習したモデルです。全3段階のゼロからの学習スクリプトも `training/` に同梱しています（外部リモートコード取得なし）。
@@ -134,7 +134,7 @@ python3 experiments/reproduce_critical_audit.py --model-dir ./models
 | 検証項目 | 実測結果 | 再現スクリプト |
 | :--- | :--- | :--- |
 | **ベースモデルゼロからの3段階学習** | 語彙3,072 → MLM（127,146 params, loss 8.03→4.95）→ JSNLI+ruri蒸留（eval acc 0.516→0.860） | `training/*.py` |
-| **外部ベースライン比較（N=200）** | 提案 `PicoIntent-JA-90` (`λ_m=0`, 3 seeds): **Overall 88.2±0.8% / FP 4.8±0.3%** vs `ruri-v3-30m` Frozen (404x): Overall 85.0% / FP 15.0% | `reproduce_critical_audit.py` |
+| **外部ベースライン比較（N=200）** | 提案 `PicoIntent-JA-90` (`λ_m=0`, 3 seeds): **Overall 88.2±0.8% / FP 4.8±0.3%** vs `ruri-v3-30m` 凍結（非FT, 404x）: Overall 85.0% / FP 15.0% | `reproduce_critical_audit.py` |
 | **Step C 7日間自律運用** | Day 4 汚染（FP 6/26）自動ロールバック → Day 7 未見 36 問 **Overall 91.7% / FP 0/12**（カートリッジ 0.77 MB） | `reproduce_step_c_multiday.py` |
 | **Day 7 カートリッジ FP32 ONNX E2E** | PyTorch と **36/36（100.0%）完全一致**、CPU p50 **2.073 ms → 0.450 ms（4.61 倍高速化）** | `reproduce_release_audit.py` |
 | **低表層類似度（Jaccard `< 0.35`, n=144）** | **Overall 86.1% / FP 6.0% / 否定 92% / 過去形 100% / Hard OOS 94%**（表層暗記ではない一般化を確認） | `reproduce_release_audit.py` |
@@ -143,7 +143,7 @@ python3 experiments/reproduce_critical_audit.py --model-dir ./models
 
 ## 10シード統計検証および Colab T4 GPU 外部ベースライン比較（v0.3.2 追試結果）
 
-`seed=42..51` の 10 シード統計検証（t 分布 df=9 による 95% 信頼区間）および Google Colab（Tesla T4 GPU / Python 3.13.18 / PyTorch 2.14.1+cu130）上での `cl-nagoya/ruri-v3-30m`（36,705,536 パラメータ、約 404 倍規模）実測比較の結果は `experiments/colab_large_n_results.json` に記録しています。
+`seed=42..51` の 10 シード統計検証（t 分布 df=9 による 95% 信頼区間）および Google Colab（Tesla T4 GPU / Python 3.13.18 / PyTorch 2.14.1+cu130）上での `cl-nagoya/ruri-v3-30m`（凍結・非FT、36,705,536 パラメータ、約 404 倍規模）実測比較の結果は `experiments/colab_large_n_results.json` に記録しています。
 
 | 検証項目 | 10 シード平均 ± SD | 95% 信頼区間 | 最小〜最大 |
 | :--- | :---: | :---: | :---: |
@@ -157,4 +157,4 @@ python3 experiments/reproduce_critical_audit.py --model-dir ./models
 | **Step C Day 7 Unseen 36 Overall** | **92.78% ± 2.34%** | ±1.68% | 88.9%–94.4% |
 | **Step C Day 7 Unseen 36 FP 率（12 OOS）** | **0.00% ± 0.00%** | ±0.00% | 全シード 0/12 |
 
-- **Colab T4 GPU 外部ベースライン比較（`cl-nagoya/ruri-v3-30m`, 36.7M パラメータ）**: `wb=0.50` 条件でも N=200 は **Overall 85.0% / FP 21/140（15.0%） / Neg 65%** に留まり、batch=1 推論レイテンシは CPU で **p50 16.01ms**、Tesla T4 GPU でも **p50 8.69ms（p95 10.50ms）** でした。90.9K パラメータの `pico-intent-router`（ONNX FP32 CPU ルーティング **p50 0.544ms**）は、約 404 倍規模の汎用エンコーダーに対して GPU 推論比でも **約 16 倍高速**かつ N=200 誤発火率を **15.0% → 4.21%** へ大幅に低減しています。
+- **Colab T4 GPU 外部ベースライン比較（`cl-nagoya/ruri-v3-30m`, 36.7M パラメータ）**: `wb=0.50` 条件でも N=200 は **Overall 85.0% / FP 21/140（15.0%） / Neg 65%** に留まり、batch=1 推論レイテンシは CPU で **p50 16.01ms**、Tesla T4 GPU でも **p50 8.69ms（p95 10.50ms）** でした。90.9K パラメータの `pico-intent-router`（ONNX FP32 CPU ルーティング **p50 0.544ms**）は、約 404 倍規模の凍結（非FT）汎用エンコーダーに対して GPU 推論比でも **約 16 倍高速**かつ N=200 誤発火率を **15.0% → 4.21%** へ大幅に低減しています。
