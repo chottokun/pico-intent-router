@@ -2,6 +2,8 @@
 
 **System 2 → System 1 認知コンパイラ（Self-Learning Physical AI Intent Router）** の再利用可能・追試験可能な Python パッケージです。
 
+> **位置づけ（Frozen Snapshot）**: 本リポジトリは Physical AI 向け多クラスツール分離（**運動反射 / Motor Reflex**）の**凍結スナップショット（v0.3.2）**であり、90K 埋め込みコアのみを共有する汎用 2 値 System 1/2 認知ルーター（`pico-s1s2-router`）とは独立した別プロジェクトです（詳細: [docs/REFLEX_FORMATION_EVAL_JA.md](docs/REFLEX_FORMATION_EVAL_JA.md) §1.2）。
+
 NeuML 社の英語向け極小埋め込みモデル構造（`Atto`）を参照し、日本語 3,072 語彙 SentencePiece・日本語 Wikipedia MLM・`cl-nagoya/ruri-v3-310m` 汎用蒸留によって独自構築した極小日本語埋め込みモデル **`PicoIntent-JA-90`（90,912 パラメータ / 約 366 KB）** と、文字 N-gram `BM25s-MaxP` を組み合わせた **非対称 2 レーン構成（正例 Mean + 負例 MaxP 抑制バンク）** に、**分離 2 トランザクション Nightly Dreaming（Tx-1 / Tx-2）**・**境界カナリアゲート（Boundary Canary Gate）**・**`L2-SP + SelfKD` 正則化**・**ONNX Runtime FP32 推論（E2E 0.45 ms）** を統合しています。
 
 - **論文稿（v2.1）**: [docs/PAPER_JA.md](docs/PAPER_JA.md)
@@ -30,6 +32,8 @@ pico-intent-router/
 ├── docs/
 │   ├── PAPER_JA.md                          # 論文稿（v2.1: 公開前クリティカル監査反映済み）
 │   ├── TECHNICAL_REPORT_JA.md               # 技術知見総括レポート（論理構成版 v2.1）
+│   ├── SELF_LEARNING_EVIDENCE_JA.md         # 自己学習ループ実地検証・境界・限界レポート
+│   ├── BLOG_JA.md                           # 解説記事（v0.3.2 設計・10シード検証サマリー）
 │   └── REFLEX_FORMATION_EVAL_JA.md          # 運動反射の形成・抑制・上昇境界・弱点評価
 ├── configs/
 │   ├── physical_ai_candidates.json          # 初期10スキル定義・指示代名詞ガード
