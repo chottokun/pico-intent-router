@@ -32,6 +32,7 @@ jobs:
       - name: Smoke-test interactive CLI demo
         run: |
           python3 examples/demo_cli.py --model-dir ./models --backend onnx --query "リビングのエアコンの温度を下げて"
+          # Day 0 baseline smoke (prior to Nightly Dreaming adaptation)
           python3 examples/demo_cli.py --model-dir ./models --backend onnx --query "エアコンは下げないで"
 
   pretrain-extras:
@@ -48,11 +49,12 @@ jobs:
       - name: Install package with pretrain extras (CPU)
         run: |
           python -m pip install --upgrade pip
-          pip install --extra-index-url https://download.pytorch.org/whl/cpu -e ".[dev,pretrain]"
+          pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4"
+          pip install -e ".[dev,pretrain]"
 
       - name: Import smoke check for pretrain extras and training modules
         run: |
           python -c "import sys; sys.path.insert(0, 'training'); import pandas, pyarrow, sentence_transformers, train_tokenizer, pretrain_mlm, distill_general"
 
       - name: Run pretraining pipeline tests
-        run: pytest -v tests/test_pretraining_pipeline.py -k "not test_demo_cli_one_shot"
+        run: pytest -v tests/test_pretraining_pipeline.py

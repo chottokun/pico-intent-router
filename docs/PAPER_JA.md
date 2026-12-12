@@ -3,7 +3,7 @@
 **Self-Learning Intent Routing for Physical AI via Ultra-Compact Japanese Embeddings: Asymmetric Two-Lane Architecture, Decoupled Promotion Gates, and Sub-Million Parameter Scaling Laws (Version 2.1)**
 
 - **日付**: 2026年12月（改訂版 v2.1 / GitHub 公開検証対応）
-- **再現パッケージ**: 本リポジトリ v0.3.2（`pytest` 14/14 合格、`training/` ゼロからの3段階事前学習スクリプト・`experiments/verify_reproducibility.py`・`experiments/reproduce_critical_audit.py`・`experiments/reproduce_release_audit.py`・`examples/demo_cli.py` 同梱）
+- **再現パッケージ**: 本リポジトリ v0.3.2（`pytest` 16/16 合格、`training/` ゼロからの3段階事前学習スクリプト・`experiments/verify_reproducibility.py`・`experiments/reproduce_critical_audit.py`・`experiments/reproduce_release_audit.py`・`examples/demo_cli.py` 同梱）
 - **ライセンス**: コード Apache-2.0 / 学習済み重み（`models/`）CC BY-SA 4.0（詳細は `models/MODEL_CARD.md`）
 
 ---
@@ -105,7 +105,7 @@ $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{InfoNCE}} + \lambda_{\text{l2s
 | 提案手法 初期版 (`λ_m=0.50`, 3シード) | 90,912 | 94.4 ± 0.8% | 87.0 ± 0.7% | 68.9% | 5.2 ± 0.7% | 2.54 ms |
 | **提案手法 改訂版 (`λ_m=0.0`, 3シード)** | **90,912** | **93.3 ± 1.4%** | **88.2 ± 0.8%** | **71.7%** | **4.8 ± 0.3%** | **2.54 ms** |
 
-> **注（レイテンシ計測環境）**: 表 5.1 および §5.2・§5.4・§5.6 の CPU p50 値は v2.1 監査時の CPU 環境での実測値（CPU 機種名未記録、出典: `experiments/reproduce_critical_audit.py`, `experiments/reproduce_scaling_law.py`, `experiments/reproduce_release_audit.py`）であり、末尾の v0.3.2 Colab 追試環境（`16.01 ms` / `8.69 ms` / `0.544 ms`）とは別環境です。
+> **注（レイテンシ計測環境）**: 表 5.1 および §5.2・§5.4・§5.6 の CPU p50 値は v2.1 監査時の CPU 環境での実測値（CPU 機種名未記録、出典: `experiments/reproduce_critical_audit.py`, `experiments/reproduce_scaling_law.py`, `experiments/reproduce_release_audit.py`）であり、§5.7 の v0.3.2 Colab 追試環境（`16.01 ms` / `8.69 ms` / `0.544 ms`）とは別環境である。
 
 ### 5.2 7 日間自律運用シミュレーション（Step C）
 

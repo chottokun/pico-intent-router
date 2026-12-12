@@ -71,8 +71,8 @@ pico-intent-router/
 │   ├── reproduce_followup_audit.py          # 5シード安定性・サンプル効率・ASR摂動監査
 │   └── reproduce_critical_audit.py          # 批判的査読追試（外部ベースライン・LOOアブレーション・逐次忘却・微細汚染）
 └── tests/
-    ├── test_router_core.py                  # ルーター・Dreaming・ONNXパリティ単体テスト（11テスト）
-    └── test_pretraining_pipeline.py         # 3段階事前学習パイプライン＆CLIデモ結合テスト（3テスト）
+    ├── test_router_core.py                  # ルーター・Dreaming・ONNXパリティ単体テスト（12テスト）
+    └── test_pretraining_pipeline.py         # 3段階事前学習パイプライン＆CLIデモ結合テスト（4テスト）
 ```
 
 ## セットアップとワンコマンド検証
@@ -144,7 +144,7 @@ python3 experiments/reproduce_critical_audit.py --model-dir ./models
 
 > **計測環境に関する注記**: 上表のレイテンシ（CPU p50 `2.073 ms → 0.450 ms`）は v2.1 公開前監査時の CPU 環境での実測値（CPU 機種名未記録、出典: `experiments/reproduce_release_audit.py`）です。下の v0.3.2 追試結果のレイテンシ（`16.01 ms` / `8.69 ms` / `0.544 ms`）は Google Colab 環境での別計測です。
 
-## 10シード統計検証および Colab T4 GPU 外部ベースライン比較（v0.3.2 追試結果）
+## 10シード統計検証および Colab T4 GPU 凍結（非FT）外部ベースライン比較（v0.3.2 追試結果）
 
 `seed=42..51` の 10 シード統計検証（t 分布 df=9 による 95% 信頼区間）および Google Colab（Tesla T4 GPU / Python 3.13.18 / PyTorch 2.14.1+cu130）上での `cl-nagoya/ruri-v3-30m`（凍結・非FT、36,705,536 パラメータ、約 404 倍規模）実測比較の結果は `experiments/colab_large_n_results.json` に記録しています。
 

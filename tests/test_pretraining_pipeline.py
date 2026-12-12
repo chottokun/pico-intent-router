@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import math
 import os
+import re
 import subprocess
 import sys
 import types
@@ -185,8 +187,7 @@ def test_three_stage_from_scratch_pipeline_smoke(tmp_path: Path):
 def test_distill_general_with_mock_teacher(tmp_path: Path, monkeypatch, capsys):
     """Verify Stage 3 teacher-student distillation path using a deterministic mock teacher."""
     training_dir = str(REPO_ROOT / "training")
-    if training_dir not in sys.path:
-        sys.path.insert(0, training_dir)
+    monkeypatch.syspath_prepend(training_dir)
     import distill_general
 
     eval_path = REPO_ROOT / "data" / "eval_physical_ai_v2_200.jsonl"
@@ -282,8 +283,10 @@ def test_distill_general_with_mock_teacher(tmp_path: Path, monkeypatch, capsys):
     )
     distill_general.main()
     captured = capsys.readouterr()
-    assert "distill=" in captured.out
-    assert "distill=0.0000" not in captured.out
+    m = re.search(r"distill=([0-9.eE+-]+|nan|inf)", captured.out, re.IGNORECASE)
+    assert m is not None, f"distill= not found in stdout: {captured.out}"
+    distill_val = float(m.group(1))
+    assert math.isfinite(distill_val) and distill_val > 0.0
 
     final_weights = out_dir / "pico_intent_ja_90.safetensors"
     assert final_weights.exists()
@@ -303,6 +306,7 @@ def test_distill_general_with_mock_teacher(tmp_path: Path, monkeypatch, capsys):
 
 def test_demo_cli_one_shot():
     """Verify examples/demo_cli.py runs cleanly in one-shot ONNX mode."""
+    pytest.importorskip("onnxruntime")
     models_dir = REPO_ROOT / "models"
     if not (models_dir / "pico_intent_ja_90_embed_fp32.onnx").exists():
         pytest.skip("ONNX model not present in models/")
