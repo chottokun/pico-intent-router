@@ -8,7 +8,7 @@ version = "0.3.2"
 description = "Self-learning System 2 -> System 1 cognitive compiler and ultra-lightweight Japanese intent router for Physical AI."
 readme = "README.md"
 license = {text = "Apache-2.0"}
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
     "bm25s>=0.2.0",
     "numpy>=1.24.0",
