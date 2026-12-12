@@ -12,7 +12,7 @@
 
 フィジカル AI（生活支援ロボット・実環境エージェント等）における自然言語意図ルーティングでは、ルールベースでは対処できない日本語の口語揺らぎやモダリティ境界（否定・過去形確認・語彙重複の範囲外発話）を安全に判定しつつ、毎回クラウド上の大規模言語モデル（System 2）へ依存せずにエッジ CPU 上で数ミリ秒・1 MB 未満で応答し、さらに日々の運用から壊れずに継続適応する機構が求められる。本論文では、90,912 パラメータ（約 366 KB）の極小日本語 Transformer 埋め込みモデル `PicoIntent-JA-90` と文字 2–3gram `BM25s-MaxP` を組み合わせた非対称 2 レーン構成（正例 Mean プロトタイプ＋負例 MaxP 抑制バンク）、ならびに System 2 の解決ログを夜間バッチで System 1 へ定着させる「分離 2 トランザクション Nightly Dreaming（Tx-1: インデックス・新スキル・負例バンク更新、Tx-2: L2-SP + 表現空間自己蒸留アンカー SelfKD による継続微調整）」を提案する。
 
-批判的査読追試および公開前クリティカル監査に基づく改訂版（v2.1）では、(1) Leave-One-Out アブレーションにより冗長と判明した補助マージン損失 `L_margin` を除去して目的関数を `InfoNCE + L2-SP + SelfKD` へ簡素化し、(2) 境界保持カナリアゲート（Boundary Canary Gate）・学習推論一貫の空白正規化（`strip_spaces=True`）・異常入力サニティガード（空／非言語記号のみ／120文字超の安全棄却）を統合した。厳格なゼロリーク環境下での実験により、7 日間自律運用シミュレーションにおいて意図的な誤ラベル汚染を自動ロールバックしつつ最終未見 36 問で Overall 91.7%（FP 0/12、カートリッジ 0.77 MB）を達成し、さらに微調整後カートリッジを FP32 ONNX へ展開することで判定一致率 36/36（100.0%）を保ったままエンドツーエンド CPU 中央値 **0.450 ms（4.61 倍高速化）** を実証した。研究用 4 軸境界ベンチマーク（N=200）では、正規表現ゼロで Overall 88.2 ± 0.8%、FP_Exec 4.8 ± 0.3%（否定 92%、過去形 100%、Hard OOS 90%）を達成し、表層重複の少ない低 Jaccard（`< 0.35`, n=144）層別スライスでも否定 92%・過去形 100%・Hard OOS 94%・FP 6.0% を維持した。約 404 倍規模の凍結（非FT）汎用埋め込みモデル `ruri-v3-30m`（FP_Exec 15.0%、CPU 5.45 ms）に対し、CPU 遅延約半分かつ誤実行率約 1/3 以下というパレート優位性を示すとともに、51K〜962K スケーリング検証と凍結 Adapter 拡張（`r=8..128`）を通じ、91K〜139K での非線形飽和と「PEFT 逆転現象」を明らかにした。
+批判的査読追試および公開前クリティカル監査に基づく改訂版（v2.1）では、(1) Leave-One-Out アブレーションにより冗長と判明した補助マージン損失 `L_margin` を除去して目的関数を `InfoNCE + L2-SP + SelfKD` へ簡素化し、(2) 境界保持カナリアゲート（Boundary Canary Gate）・学習推論一貫の空白正規化（`strip_spaces=True`）・異常入力サニティガード（空／非言語記号のみ／120文字超の安全棄却）を統合した。厳格なゼロリーク環境下での実験により、7 日間自律運用シミュレーションにおいて意図的な誤ラベル汚染を自動ロールバックしつつ最終未見 36 問で Overall 91.7%（FP 0/12、カートリッジ 0.77 MiB）を達成し、さらに微調整後カートリッジを FP32 ONNX へ展開することで判定一致率 36/36（100.0%）を保ったままエンドツーエンド CPU 中央値 **0.450 ms（4.61 倍高速化、v2.1 監査環境 CPU）** を実証した。研究用 4 軸境界ベンチマーク（N=200）では、正規表現ゼロで Overall 88.2 ± 0.8%、FP_Exec 4.8 ± 0.3%（否定 92%、過去形 100%、Hard OOS 90%）を達成し、表層重複の少ない低 Jaccard（`< 0.35`, n=144）層別スライスでも否定 92%・過去形 100%・Hard OOS 94%・FP 6.0% を維持した。約 404 倍規模の凍結（非FT）汎用埋め込みモデル `ruri-v3-30m`（FP_Exec 15.0%、CPU 5.45 ms）に対し、CPU 遅延約半分かつ誤実行率約 1/3 以下というパレート優位性を示すとともに、51K〜962K スケーリング検証と凍結 Adapter 拡張（`r=8..128`）を通じ、91K〜139K での非線形飽和と「PEFT 逆転現象」を明らかにした。
 
 **Abstract (English)**: Intent routing for Physical AI systems requires fast, low-footprint on-device execution while strictly minimizing false-positive physical actions (`FP_Exec`) on linguistically nuanced out-of-scope (OOS) utterances such as Japanese negation, past-tense confirmations, and keyword-overlapping queries. We present a self-learning System 2-to-System 1 cognitive compiler built upon an ultra-compact 90K-parameter Japanese Transformer encoder (`PicoIntent-JA-90`, ~366 KB) fused with character n-gram `BM25s-MaxP`. Our architecture combines an asymmetric prototype design, deterministic input sanity and structural guards, post-scoring physical state precondition checks, and a decoupled two-transaction Nightly Dreaming loop (Tx-1 for frozen-weight index/skill/negative-bank updates; Tx-2 for contrastive boundary fine-tuning regularized by L2-SP and Functional Self-Distillation Anchor, SelfKD). Exporting the fine-tuned Day 7 cartridge to FP32 ONNX achieves 36/36 (100.0%) decision agreement with PyTorch on Day 7 Unseen 36 (Overall 91.7%, FP 0/12) at 0.450 ms CPU median latency (4.61x speedup). On a 200-sample Japanese semantic-boundary benchmark, our simplified objective (`InfoNCE + L2-SP + SelfKD`) achieves Overall 88.2 ± 0.8% and `FP_Exec` 4.8 ± 0.3%—and retains 92% negation, 100% past-tense, and 94% Hard OOS rejection even on the low surface-overlap subset (max char n-gram Jaccard `< 0.35`, n=144)—outperforming a ~404x larger frozen (non-fine-tuned) general-purpose model (`ruri-v3-30m`, `FP_Exec` 15.0%, 5.45 ms) with half the latency and under one-third the error rate.
 
@@ -29,7 +29,7 @@
 本研究の主な貢献は以下の 4 点である。
 
 1. **非対称 2 レーン・エッジ意図ルーターの設計と実装知見**: `PicoIntent-JA-90`（90,912 パラメータ）と文字 2–3gram `BM25s-MaxP` を組み合わせ、正例 Mean プロトタイプと負例 MaxP 抑制バンクの非対称設計、事前入力サニティ・構造ガード、事後状態前提チェックを統合した。バッチパディング長依存性を排除する Unpadded `batch=1` エンコードおよび一貫空白正規化（`strip_spaces=True`）、さらに FP32 ONNX 変換による 0.45 ms エンドツーエンド推論を確立した。
-2. **分離 2 トランザクション Nightly Dreaming と境界カナリアゲート**: インデックス・新スキル・圧縮負例バンクの更新（Tx-1）と重み微調整（Tx-2）を分離し、汎用回帰セット（Orig 60）と境界保持カナリアセット（Boundary Canary Gate）による自動ロールバックと 0.77 MB の可搬カートリッジ化を実現した。
+2. **分離 2 トランザクション Nightly Dreaming と境界カナリアゲート**: インデックス・新スキル・圧縮負例バンクの更新（Tx-1）と重み微調整（Tx-2）を分離し、汎用回帰セット（Orig 60）と境界保持カナリアセット（Boundary Canary Gate）による自動ロールバックと 0.77 MiB の可搬カートリッジ化を実現した。
 3. **正規表現ゼロの意味境界分離・目的関数簡素化と表層一般化実証**: 否定・過去形・Hard OOS を含む N=200 ベンチマークにおいて、冗長なマージン損失を除去した簡素化目的関数（`InfoNCE + L2-SP + SelfKD`）により Overall 88.2 ± 0.8%、`FP_Exec` 4.8 ± 0.3% を達成し、低 Jaccard（`< 0.35`）層別評価でも真のモダリティ一般化を実証した。
 4. **超小型ハイブリッド領域のスケーリング則と PEFT 逆転現象の解明**: Colab T4 GPU による統制汎用蒸留スケーリング（51K〜962K）と凍結 `PicoIntent-JA-90` への Adapter Rank 拡張（`r=8..128`）を通じ、Hybrid 構成は 91K〜139K で非線形に飽和すること、および 90K 級では凍結 Adapter よりアンカー付き全重み微調整（Full FT）が優位となる現象を実証した。
 
@@ -105,6 +105,8 @@ $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{InfoNCE}} + \lambda_{\text{l2s
 | 提案手法 初期版 (`λ_m=0.50`, 3シード) | 90,912 | 94.4 ± 0.8% | 87.0 ± 0.7% | 68.9% | 5.2 ± 0.7% | 2.54 ms |
 | **提案手法 改訂版 (`λ_m=0.0`, 3シード)** | **90,912** | **93.3 ± 1.4%** | **88.2 ± 0.8%** | **71.7%** | **4.8 ± 0.3%** | **2.54 ms** |
 
+> **注（レイテンシ計測環境）**: 表 5.1 および §5.2・§5.4・§5.6 の CPU p50 値は v2.1 監査時の CPU 環境での実測値（CPU 機種名未記録、出典: `experiments/reproduce_critical_audit.py`, `experiments/reproduce_scaling_law.py`, `experiments/reproduce_release_audit.py`）であり、末尾の v0.3.2 Colab 追試環境（`16.01 ms` / `8.69 ms` / `0.544 ms`）とは別環境です。
+
 ### 5.2 7 日間自律運用シミュレーション（Step C）
 
 | 時点 | アクティブ世代 | スキル / 負例 | Orig 60（回帰ゲート） | Day 7 Unseen 36（Overall / InScope / FP） | ゲート判定 |
@@ -112,7 +114,7 @@ $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{InfoNCE}} + \lambda_{\text{l2s
 | Day 0（初期） | Gen v0 | 10 / 12 | 95.0%（FP 2/26） | 44.4% / 37.5% / 5/12（41.7%） | ベースライン（p50 2.12 ms） |
 | Day 1〜3 | Gen v1→v3 | 11 / 23 | 96.7%（FP 1/26） | 80.6% / 75.0% / 1/12（8.3%） | 話者適応・`clean_area` 追加が昇格 |
 | Day 4（汚染注入） | Gen v3 維持 | 11 / 23 | 候補: 90.0%（FP 6/26） | 80.6% / 75.0% / 1/12（8.3%） | **Tx-1 自動ロールバック（汚染遮断）** |
-| Day 5〜6（最終） | Gen v6 | 12 / 26 | 96.7%（FP 1/26） | **91.7% / 87.5% / 0/12（0.0%）** | `patrol_room` 追加完了（カートリッジ 0.77 MB） |
+| Day 5〜6（最終） | Gen v6 | 12 / 26 | 96.7%（FP 1/26） | **91.7% / 87.5% / 0/12（0.0%）** | `patrol_room` 追加完了（カートリッジ 0.77 MiB） |
 
 ### 5.3 Leave-One-Out アブレーション & 5 シード安定性監査
 
@@ -201,4 +203,4 @@ $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{InfoNCE}} + \lambda_{\text{l2s
 | **Step C Day 7 Unseen 36 Overall** | **92.78% ± 2.34%** | ±1.68% | 88.9%–94.4% |
 | **Step C Day 7 Unseen 36 FP 率（12 OOS）** | **0.00% ± 0.00%** | ±0.00% | 全シード 0/12 |
 
-- **Colab T4 GPU 外部ベースライン比較（`cl-nagoya/ruri-v3-30m`, 36.7M パラメータ）**: `wb=0.50` 条件でも N=200 は **Overall 85.0% / FP 21/140（15.0%） / Neg 65%** に留まり、batch=1 推論レイテンシは CPU で **p50 16.01ms**、Tesla T4 GPU でも **p50 8.69ms（p95 10.50ms）** でした。90.9K パラメータの `pico-intent-router`（ONNX FP32 CPU ルーティング **p50 0.544ms**）は、約 404 倍規模の凍結（非FT）汎用エンコーダーに対して GPU 推論比でも **約 16 倍高速**かつ N=200 誤発火率を **15.0% → 4.21%** へ大幅に低減しています。
+- **Colab T4 GPU 外部ベースライン比較（`cl-nagoya/ruri-v3-30m`, 36.7M パラメータ）**: `wb=0.50` 条件でも N=200 は **Overall 85.0% / FP 21/140（15.0%） / Neg 65%** に留まり、batch=1 推論レイテンシは Colab CPU（機種名未記録、`experiments/colab_large_n_results.json`）で **p50 16.01ms**、Tesla T4 GPU でも **p50 8.69ms（p95 10.50ms）** でした。90.9K パラメータの `pico-intent-router`（Colab CPU 上の ONNX FP32 ルーティング **p50 0.544ms**、CPU 機種名未記録）は、約 404 倍規模の凍結（非FT）汎用エンコーダーに対して GPU 推論比でも **約 16 倍高速**かつ N=200 誤発火率を **15.0% → 4.21%** へ大幅に低減しています。

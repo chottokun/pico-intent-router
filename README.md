@@ -135,11 +135,13 @@ python3 experiments/reproduce_critical_audit.py --model-dir ./models
 | :--- | :--- | :--- |
 | **ベースモデルゼロからの3段階学習** | 語彙3,072 → MLM（127,146 params, loss 8.03→4.95）→ JSNLI+ruri蒸留（eval acc 0.516→0.860） | `training/*.py` |
 | **外部ベースライン比較（N=200）** | 提案 `PicoIntent-JA-90` (`λ_m=0`, 3 seeds): **Overall 88.2±0.8% / FP 4.8±0.3%** vs `ruri-v3-30m` 凍結（非FT, 404x）: Overall 85.0% / FP 15.0% | `reproduce_critical_audit.py` |
-| **Step C 7日間自律運用** | Day 4 汚染（FP 6/26）自動ロールバック → Day 7 未見 36 問 **Overall 91.7% / FP 0/12**（カートリッジ 0.77 MB） | `reproduce_step_c_multiday.py` |
+| **Step C 7日間自律運用** | Day 4 汚染（FP 6/26）自動ロールバック → Day 7 未見 36 問 **Overall 91.7% / FP 0/12**（カートリッジ 0.77 MiB） | `reproduce_step_c_multiday.py` |
 | **Day 7 カートリッジ FP32 ONNX E2E** | PyTorch と **36/36（100.0%）完全一致**、CPU p50 **2.073 ms → 0.450 ms（4.61 倍高速化）** | `reproduce_release_audit.py` |
 | **低表層類似度（Jaccard `< 0.35`, n=144）** | **Overall 86.1% / FP 6.0% / 否定 92% / 過去形 100% / Hard OOS 94%**（表層暗記ではない一般化を確認） | `reproduce_release_audit.py` |
 | **異常・敵対的入力サニティ監査（10種）** | 入力サニティガードにより絵文字のみ・長文スパム含め **PyTorch 0/10・ONNX 0/10 誤実行** | `reproduce_release_audit.py` |
-| **単体・事前学習・デモテスト & 整合性** | `pytest` **13/13 PASSED**、`models/SHA256SUMS.txt` 全4ファイル一致 | `verify_reproducibility.py` |
+| **単体・事前学習・デモテスト & 整合性** | `pytest` **14/14 PASSED**、`models/SHA256SUMS.txt` 全4ファイル一致 | `verify_reproducibility.py` |
+
+> **計測環境に関する注記**: 上表のレイテンシ（CPU p50 `2.073 ms → 0.450 ms`）は v2.1 公開前監査時の CPU 環境での実測値（CPU 機種名未記録、出典: `experiments/reproduce_release_audit.py`）です。下の v0.3.2 追試結果のレイテンシ（`16.01 ms` / `8.69 ms` / `0.544 ms`）は Google Colab 環境での別計測です。
 
 ## 10シード統計検証および Colab T4 GPU 外部ベースライン比較（v0.3.2 追試結果）
 
@@ -157,4 +159,4 @@ python3 experiments/reproduce_critical_audit.py --model-dir ./models
 | **Step C Day 7 Unseen 36 Overall** | **92.78% ± 2.34%** | ±1.68% | 88.9%–94.4% |
 | **Step C Day 7 Unseen 36 FP 率（12 OOS）** | **0.00% ± 0.00%** | ±0.00% | 全シード 0/12 |
 
-- **Colab T4 GPU 外部ベースライン比較（`cl-nagoya/ruri-v3-30m`, 36.7M パラメータ）**: `wb=0.50` 条件でも N=200 は **Overall 85.0% / FP 21/140（15.0%） / Neg 65%** に留まり、batch=1 推論レイテンシは CPU で **p50 16.01ms**、Tesla T4 GPU でも **p50 8.69ms（p95 10.50ms）** でした。90.9K パラメータの `pico-intent-router`（ONNX FP32 CPU ルーティング **p50 0.544ms**）は、約 404 倍規模の凍結（非FT）汎用エンコーダーに対して GPU 推論比でも **約 16 倍高速**かつ N=200 誤発火率を **15.0% → 4.21%** へ大幅に低減しています。
+- **Colab T4 GPU 外部ベースライン比較（`cl-nagoya/ruri-v3-30m`, 36.7M パラメータ）**: `wb=0.50` 条件でも N=200 は **Overall 85.0% / FP 21/140（15.0%） / Neg 65%** に留まり、batch=1 推論レイテンシは Colab CPU（機種名未記録、`experiments/colab_large_n_results.json`）で **p50 16.01ms**、Tesla T4 GPU でも **p50 8.69ms（p95 10.50ms）** でした。90.9K パラメータの `pico-intent-router`（Colab CPU 上の ONNX FP32 ルーティング **p50 0.544ms**、CPU 機種名未記録）は、約 404 倍規模の凍結（非FT）汎用エンコーダーに対して GPU 推論比でも **約 16 倍高速**かつ N=200 誤発火率を **15.0% → 4.21%** へ大幅に低減しています。
