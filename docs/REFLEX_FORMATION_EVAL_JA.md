@@ -118,7 +118,7 @@
 
 ### 5.3 表層暗記ではない一般化と 404× 外部ベースライン比較・ONNX 展開
 - **低表層類似度（Jaccard `< 0.35`, `n=144`）**: Overall **`86.1%`**, FP **`6.0%`**, 否定 **`92%`**, 過去形 **`100%`**, Hard OOS **`94%`**（[PAPER_JA.md](PAPER_JA.md) §5.6、[README.md](../README.md) §主要検証結果）。
-- **404× 凍結外部ベースライン比較（`ruri-v3-30m`, 36.7M params, `wb=0.50`）**: Overall `85.0%`, FP `21/140 (15.0%)`, 否定 `65%`, Colab CPU `16.01 ms` / T4 GPU `8.69 ms` (p95 `10.50 ms`)。対して本モデル（90.9K）は Day 7 ONNX 展開で判定 **`36/36 (100%)` 一致**、v2.1 監査 CPU **`0.450 ms`**（PyTorch `2.073 ms` 比 `4.61×`）、Colab CPU **`0.544 ms`** を達成（[README.md](../README.md) §10シード、`experiments/colab_large_n_results.json`）。※ TF-IDF+LogReg は Overall `79.0%` / FP `0.0%` だが InScope `30.0%` と過保守。
+- **404× 凍結（非FT）外部ベースライン比較（`ruri-v3-30m`, 36.7M params, `wb=0.50`）**: Overall `85.0%`, FP `21/140 (15.0%)`, 否定 `65%`, Colab CPU `16.01 ms` / T4 GPU `8.69 ms` (p95 `10.50 ms`)。対して本モデル（90.9K）は Day 7 ONNX 展開で判定 **`36/36 (100%)` 一致**、v2.1 監査 CPU **`0.450 ms`**（PyTorch `2.073 ms` 比 `4.61×`）、Colab CPU **`0.544 ms`** を達成（[README.md](../README.md) §10シード、`experiments/colab_large_n_results.json`）。※ TF-IDF+LogReg は Overall `79.0%` / FP `0.0%` だが InScope `30.0%` と過保守。
 
 ---
 
