@@ -7,6 +7,6 @@ PicoIntent-JA-90 (90,912 params, 1024-dim, SentencePiece Unigram vocab=3,072)
 - SHA256SUMS.txt                    : SHA-256 checksums for integrity verification
 - MODEL_CARD.md                     : Provenance, license (Code: Apache-2.0 / Weights: CC BY-SA 4.0), and attribution
 
-Provenance: Independently pretrained on JA Wikipedia (60k, CC BY-SA 4.0) & distilled from
+Provenance: Independently pretrained on JA Wikipedia (60k sentences, MLM, CC BY-SA 4.0) & distilled from
 cl-nagoya/ruri-v3-310m (Apache-2.0) on JSNLI (CC BY-SA 4.0), inspired by NeuML's English Atto architecture.
 Not an official NeuML model. See MODEL_CARD.md for details.

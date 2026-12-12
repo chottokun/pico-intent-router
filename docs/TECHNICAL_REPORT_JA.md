@@ -13,7 +13,7 @@
 
 本研究は、フィジカル AI（生活支援ロボット・家電連携エージェント等）における日本語発話の意図ルーティングにおいて、「正規表現やキーワードルールでは解けないが、毎回クラウドや大型汎用 LLM（System 2）にも任せたくない」領域を、エッジ CPU 上でサブミリ秒〜数ミリ秒・1 MB 未満で安全かつ継続的に解決するためのアーキテクチャと学習手法を確立したものである。
 
-> **ベースモデル `PicoIntent-JA-90` の構築仕様・帰属**: 本研究で独自構築した `PicoIntent-JA-90`（90,912 パラメータ、約 366 KB）は、NeuML 社の英語向け極小埋め込みモデル（`NeuML/atto-90k-2048d-embeddings`, Apache-2.0）のアーキテクチャ設計を参考にしつつも同社公式モデルではなく、1024 次元化・日本語 SentencePiece（語彙 3,072, `byte_fallback=True`）・日本語 Wikipedia 6 万件 MLM・`cl-nagoya/ruri-v3-310m` からの JSNLI 汎用蒸留によって独自構築・学習したモデルである（コード: Apache-2.0、重み: CC BY-SA 4.0、全3段階の学習スクリプトは `training/` に同梱）。
+> **ベースモデル `PicoIntent-JA-90` の構築仕様・帰属**: 本研究で独自構築した `PicoIntent-JA-90`（90,912 パラメータ、約 366 KB）は、NeuML 社の英語向け極小埋め込みモデル（`NeuML/atto-90k-2048d-embeddings`, Apache-2.0）のアーキテクチャ設計を参考にしつつも同社公式モデルではなく、1024 次元化・日本語 SentencePiece（語彙 3,072, `byte_fallback=True`）・日本語 Wikipedia 6 万文 MLM・`cl-nagoya/ruri-v3-310m` からの JSNLI 汎用蒸留によって独自構築・学習したモデルである（コード: Apache-2.0、重み: CC BY-SA 4.0、全3段階の学習スクリプトは `training/` に同梱）。
 
 核心的結論は以下の 6 点に集約される。
 
