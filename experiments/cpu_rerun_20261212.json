@@ -213,5 +213,138 @@
       "match": "exact",
       "notes": "sts_fp32.onnx exists (605,394 B) and passes SHA256SUMS.txt."
     }
-  ]
+  ],
+  "scope_note": "File name is kept as cpu_rerun_20261212.json for link stability. Top-level date/environment/results describe the 2026-12-12 CPU rerun; the gpu_rerun_20261212 entry below records the same-day Google Colab (CPU / Tesla T4 / NVIDIA L4) rerun. Conceptually this file is the 2026-12-12 measurement rerun record (CPU + Colab GPU).",
+  "gpu_rerun_20261212": {
+    "date": "2026-12-12",
+    "environment": {
+      "description": "Google Colab: Tesla T4 (verify/release/ruri-v3-30m/training stage1-2), NVIDIA L4 22GiB (training stage3); PyTorch 2.14.1+cu130",
+      "batch_size": 1,
+      "code_state": "Repository copy as of pilot HEAD before OD documentation commits (docs-only diffs; code and models identical)",
+      "session_note": "First Colab session was lost (free-tier disconnect) during reproduce_critical_audit.py; verify/release outputs were captured, the full critical audit was not completed on Colab. ruri-v3-30m comparison was replicated standalone with the script protocol (prefix, wb/tau as in reproduce_critical_audit.py)."
+    },
+    "results": [
+      {
+        "script": "experiments/verify_reproducibility.py",
+        "device": "Colab CPU",
+        "status": "ALL PASSED",
+        "key_measured_values": {
+          "onnx_parity_min_cos": 1.0,
+          "onnx_parity_cpu_p50_ms": 0.442,
+          "step_c_and_n200": "PASS (deterministic values identical to CPU rerun)"
+        },
+        "documented_values": {
+          "historical_colab_stdout_cpu_p50_ms": 0.214,
+          "cpu_rerun_20261212_p50_ms": 0.342
+        },
+        "match": "latency-environment-dependent"
+      },
+      {
+        "script": "experiments/reproduce_release_audit.py",
+        "device": "Colab CPU",
+        "key_measured_values": {
+          "agreement": "36/36",
+          "overall": "91.7%",
+          "fp": "0/12",
+          "pytorch_p50_ms": 4.364,
+          "onnx_p50_ms": 1.891,
+          "speedup": "2.31x",
+          "jaccard_median_p90_max": [0.235, 0.5, 0.81],
+          "low_sim_fp": "6/100",
+          "adversarial_fp": "0/10"
+        },
+        "documented_values": {
+          "historical_colab_stdout": "PT 2.329 ms / ONNX 0.544 ms (4.28x)",
+          "cpu_rerun_20261212": "PT 3.360 ms / ONNX 0.705 ms (4.76x)"
+        },
+        "match": "deterministic exact / latency-environment-dependent",
+        "notes": "Colab CPU instance variance is large; absolute latency and even the PT/ONNX ratio are environment-dominated, deterministic metrics are stable."
+      },
+      {
+        "script": "ruri-v3-30m frozen/non-FT comparison (reproduce_critical_audit.py protocol, standalone)",
+        "device": "Colab CPU / Tesla T4",
+        "key_measured_values": {
+          "params": 36705536,
+          "wb_0.00": "Orig60=88.3% FP=1/26; N200=70.0% In=66.7% FP=40/140 (28.6%)",
+          "wb_0.50": "Orig60=98.3% FP=1/26; N200=85.0% In=85.0% FP=21/140 (15.0%)",
+          "accuracy_device_dependence": "identical on CPU and T4",
+          "router_p50_ms_cpu": {"wb_0.00": 15.90, "wb_0.50": 16.91},
+          "router_p50_ms_t4": {"wb_0.00": 9.97, "wb_0.50": 9.66},
+          "raw_embed_p50_ms_batch1": {"cpu": 17.391, "t4": 7.510}
+        },
+        "documented_values": {
+          "colab_large_n_results_20261211": "N200 wb0 70.0%/FP 28.6%, wb0.5 85.0%/FP 15.0%; CPU 18.39 / 16.01 ms; T4 8.69 ms"
+        },
+        "match": "accuracy exact / latency-environment-dependent",
+        "speed_ratio_check": {
+          "ruri_t4_9.66_vs_pico_onnx_cpu_rerun_0.705": "13.7x",
+          "ruri_t4_9.66_vs_pico_onnx_historical_colab_0.544": "17.8x",
+          "ruri_colab_cpu_16.91_vs_pico_onnx_colab_cpu_1.891_same_device": "8.9x",
+          "historical_documented_8.69_vs_0.544": "16.0x",
+          "note": "Ratio is condition-dependent (runtime, hardware, instance), not a constant; cross-runtime/hardware caveat is essential."
+        }
+      },
+      {
+        "script": "training/train_tokenizer.py (stage 1)",
+        "device": "Colab T4 session (CPU work)",
+        "key_measured_values": {
+          "max_articles": 40000,
+          "train_lines": 400000,
+          "vocab": 3072,
+          "model_bytes": 283213,
+          "model_sha256_prefix": "65515b97",
+          "wall_time_sec": 424.8,
+          "sentencepiece_training_only_sec_approx": 380,
+          "download": "611 MB parquet included in wall time"
+        },
+        "documented_values": {
+          "bundled_model_bytes": 283239,
+          "bundled_sha256_prefix": "c8e58568",
+          "training_README_time": "CPU / tens of seconds"
+        },
+        "match": "artifact differs (consistent with unconfirmed max_articles 40k/60k) / documented wall time understated"
+      },
+      {
+        "script": "training/pretrain_mlm.py (stage 2)",
+        "device": "Colab Tesla T4",
+        "key_measured_values": {
+          "sentences": 60000,
+          "steps": 2000,
+          "loss_step1": 8.0302,
+          "loss_step2000": 4.9358,
+          "wall_time_sec": 58.5
+        },
+        "documented_values": {"loss": "8.030 -> 4.95", "wall_time": "~50 s"},
+        "match": "loss exact / wall time comparable"
+      },
+      {
+        "script": "training/distill_general.py (stage 3)",
+        "device": "Colab Tesla T4 (OOM) -> NVIDIA L4 22GiB (success)",
+        "as_is_status": "FAILED: JSNLI parquet URL https://huggingface.co/api/datasets/shunk031/jsnli/parquet/with-filtering/train/0.parquet returns HTTP 400 (loading-script dataset without parquet conversion)",
+        "workaround": "Original JSNLI 1.1 zip downloaded from the original distributor; parquet cache built (train 533,005 rows, validation 3,916 rows)",
+        "t4_status": "CUDA OOM in teacher encode (batch_size=256, ruri-v3-310m)",
+        "key_measured_values": {
+          "wall_time_sec": 196.1,
+          "teacher_encode_sec": 105.5,
+          "teacher_triplet_acc": 0.932,
+          "student_before": 0.518,
+          "student_after": 0.858,
+          "steps": 625
+        },
+        "documented_values": {"eval_acc": "0.516 -> 0.860", "wall_time": "Colab L4 ~2.5 min"},
+        "match": "metrics within tolerance / safetensors sha256 differs from bundled (tokenizer and base differ)"
+      }
+    ],
+    "new_weaknesses": [
+      "Stage 3 data URL broken (HTTP 400): pipeline not reproducible as-is; fix should fetch the original JSNLI zip or pin a parquet mirror.",
+      "Stage 3 teacher encode batch_size=256 OOMs on T4 (~14.5 GiB); L4-class memory required as documented, or reduce batch.",
+      "Stage 1 documented wall time (CPU / tens of seconds) understates download + SentencePiece training (measured 424.8 s total, ~380 s SP training)."
+    ],
+    "still_not_rerunnable": [
+      "51K-962K controlled distillation + MASSIVE 18 (no script/protocol/split)",
+      "15.4% -> 7.7% and 0.0374 early records (no script/log)",
+      "sts_fp32.onnx provenance (no training/export script; hash/size verified)",
+      "bundled tokenizer max_articles (40k rerun hash differs from bundled; 60k variant not run and would not prove original run parameters)"
+    ]
+  }
 }
