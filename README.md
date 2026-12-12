@@ -69,7 +69,8 @@ pico-intent-router/
 │   ├── reproduce_n200_selfkd.py             # N=200 境界ベンチマーク & 過学習制御比較再現
 │   ├── reproduce_scaling_law.py             # パラメータ規模 & Adapter Rank スケーリング検証
 │   ├── reproduce_followup_audit.py          # 5シード安定性・サンプル効率・ASR摂動監査
-│   └── reproduce_critical_audit.py          # 批判的査読追試（外部ベースライン・LOOアブレーション・逐次忘却・微細汚染）
+│   ├── reproduce_critical_audit.py          # 批判的査読追試（外部ベースライン・LOOアブレーション・逐次忘却・微細汚染）
+│   └── verify_self_learning_loop.py         # 自己学習ループ実地検証（複数シード・10サイクルTx-2・境界カナリア）
 └── tests/
     ├── test_router_core.py                  # ルーター・Dreaming・ONNXパリティ単体テスト（12テスト）
     └── test_pretraining_pipeline.py         # 3段階事前学習パイプライン＆CLIデモ結合テスト（4テスト）
@@ -161,3 +162,4 @@ python3 experiments/reproduce_critical_audit.py --model-dir ./models
 | **Step C Day 7 Unseen 36 FP 率（12 OOS）** | **0.00% ± 0.00%** | ±0.00% | 全シード 0/12 |
 
 - **Colab T4 GPU 外部ベースライン比較（`cl-nagoya/ruri-v3-30m`, 36.7M パラメータ）**: `wb=0.50` 条件でも N=200 は **Overall 85.0% / FP 21/140（15.0%） / Neg 65%** に留まり、batch=1 推論レイテンシは Colab CPU（機種名未記録、`experiments/colab_large_n_results.json`）で **p50 16.01ms**、Tesla T4 GPU でも **p50 8.69ms（p95 10.50ms）** でした。90.9K パラメータの `pico-intent-router`（Colab CPU 上の ONNX FP32 ルーティング **p50 0.544ms**、CPU 機種名未記録）は、約 404 倍規模の凍結（非FT）汎用エンコーダーに対して GPU 推論比でも **約 16 倍高速**かつ N=200 誤発火率を **15.0% → 4.21%** へ大幅に低減しています。
+- **自己学習（Nightly Dreaming）ループ実地検証**: 実装範囲の切り分け、3シード＋独立 held-out（N=199）世代別推移、10サイクル連続 Tx-2 ストレス検証、および微細境界汚染に対する境界カナリアゲートの実測結果は [docs/SELF_LEARNING_EVIDENCE_JA.md](docs/SELF_LEARNING_EVIDENCE_JA.md)（スクリプト: `experiments/verify_self_learning_loop.py`）に記録しています。
