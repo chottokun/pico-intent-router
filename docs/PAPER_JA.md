@@ -105,7 +105,7 @@ $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{InfoNCE}} + \lambda_{\text{l2s
 | 提案手法 初期版 (`λ_m=0.50`, 3シード) | 90,912 | 94.4 ± 0.8% | 87.0 ± 0.7% | 68.9% | 5.2 ± 0.7% | 2.54 ms |
 | **提案手法 改訂版 (`λ_m=0.0`, 3シード)** | **90,912** | **93.3 ± 1.4%** | **88.2 ± 0.8%** | **71.7%** | **4.8 ± 0.3%** | **2.54 ms** |
 
-> **注（レイテンシ計測環境）**: 表 5.1 および §5.2・§5.4・§5.6 の CPU p50 値は v2.1 監査時の CPU 環境での実測値（CPU 機種名未記録、出典: `experiments/reproduce_critical_audit.py`, `experiments/reproduce_scaling_law.py`, `experiments/reproduce_release_audit.py`）であり、§5.7 の v0.3.2 Colab 追試環境（`16.01 ms` / `8.69 ms` / `0.544 ms`）とは別環境である。
+> **注（レイテンシ計測環境・再現範囲）**: 表 5.1 および §5.2・§5.4・§5.6 の CPU p50 値は v2.1 監査時の CPU 環境での実測値（CPU 機種名未記録、出典: `experiments/reproduce_critical_audit.py`, `experiments/reproduce_release_audit.py` 等）であり、§5.7 の v0.3.2 Colab 追試環境（`16.01 ms` / `8.69 ms` / `0.544 ms`）とは別環境である。なお、同梱の `experiments/reproduce_scaling_law.py` は §5.4 のうち凍結 Adapter（`r=8..128`）およびランダム初期化スクラッチ（48K–1.41M）のスケーリングを再現するものであり、表 5.4 の Colab T4 統制蒸留（51K–962K）および MASSIVE 18 評価の学習・計測スクリプトおよび結果ログは本凍結リポジトリには未同梱である。
 
 ### 5.2 7 日間自律運用シミュレーション（Step C）
 
