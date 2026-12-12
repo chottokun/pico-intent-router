@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "repository": "atto-router-pilot",
+  "repository": "pico-intent-router",
   "model_family": "PicoIntent-JA-90",
   "architecture": {
     "params": 90912,
@@ -15,7 +15,7 @@
   "license": "CC-BY-SA-4.0",
   "cross_repo_notes": {
     "safetensors_and_tokenizer": "pico_intent_ja_90.safetensors and pico_intent_ja_sp.model are byte-identical to pico-s1s2-router/models/.",
-    "general_onnx_difference": "pico_intent_ja_90_general_fp32.onnx in atto-router-pilot (692,689 bytes, sha256 d6baad27...) is a separate ONNX export binary from pico-s1s2-router's pico_intent_ja_90_general_fp32.onnx (662,414 bytes, sha256 9b6d6572...), though both represent the same general-distilled model."
+    "general_onnx_difference": "pico_intent_ja_90_general_fp32.onnx in pico-intent-router (692,689 bytes, sha256 d6baad27...) is a separate ONNX export binary from pico-s1s2-router's pico_intent_ja_90_general_fp32.onnx (662,414 bytes, sha256 9b6d6572...), though both represent the same general-distilled model."
   },
   "artifacts": [
     {

@@ -1,4 +1,4 @@
-"""One-command end-to-end reproducibility verifier for pico-intent-router (atto-router-pilot).
+"""One-command end-to-end reproducibility verifier for pico-intent-router.
 
 Verifies:
 1. Model artifact integrity via models/SHA256SUMS.txt

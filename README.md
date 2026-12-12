@@ -1,5 +1,7 @@
 # pico-intent-router (v2.1 / 0.3.2)
 
+> 旧称 `atto-router-pilot`、2026-12-12 に `pico-intent-router` へ改名。
+
 **System 2 → System 1 認知コンパイラ（Self-Learning Physical AI Intent Router）** の再利用可能・追試験可能な Python パッケージです。
 
 > **位置づけ（Frozen Snapshot）**: 本リポジトリは Physical AI 向け多クラスツール分離（**運動反射 / Motor Reflex**）の**凍結スナップショット（v0.3.2）**であり、90K 埋め込みコアのみを共有する汎用 2 値 System 1/2 認知ルーター（`pico-s1s2-router`）とは独立した別プロジェクトです（詳細: [docs/REFLEX_FORMATION_EVAL_JA.md](docs/REFLEX_FORMATION_EVAL_JA.md) §1.2）。

@@ -1,13 +1,13 @@
-# 運動反射（ツール分離）の形成と評価：atto-router-pilot の特性・境界・限界
+# 運動反射（ツール分離）の形成と評価：pico-intent-router の特性・境界・限界
 
-本書は、`atto-router-pilot`（`pico-intent-router` v2.1 / v0.3.2）を **運動反射（Motor Reflex：ツール直接分離＋安全棄却）** の形成・抑制・意識（System 2）への上昇境界という観点から整理した技術評価文書である。記載するすべての数値は、既存の実測結果（[PAPER_JA.md](PAPER_JA.md)、[TECHNICAL_REPORT_JA.md](TECHNICAL_REPORT_JA.md)、[SELF_LEARNING_EVIDENCE_JA.md](SELF_LEARNING_EVIDENCE_JA.md)、[README.md](../README.md)、`experiments/colab_large_n_results.json`）および §8 に手順を明記した無改変コードでの読み取り専用再現集計（`seed=42` 単一シード補助内訳）に基づく。
+本書は、`pico-intent-router`（v2.1 / v0.3.2）を **運動反射（Motor Reflex：ツール直接分離＋安全棄却）** の形成・抑制・意識（System 2）への上昇境界という観点から整理した技術評価文書である。記載するすべての数値は、既存の実測結果（[PAPER_JA.md](PAPER_JA.md)、[TECHNICAL_REPORT_JA.md](TECHNICAL_REPORT_JA.md)、[SELF_LEARNING_EVIDENCE_JA.md](SELF_LEARNING_EVIDENCE_JA.md)、[README.md](../README.md)、`experiments/colab_large_n_results.json`）および §8 に手順を明記した無改変コードでの読み取り専用再現集計（`seed=42` 単一シード補助内訳）に基づく。
 
 ---
 
 ## 1. 本書の位置づけと「運動反射（ツール分離）」の定義
 
 ### 1.1 Physical AI における 3 階層責務モデルと運動反射
-`atto-router-pilot` における運動反射とは、生活支援ロボット・スマート家電向け発話を受け取り、**個別スキル（10〜12 ツール）への直接ディスパッチと危険側発話（OOS・否定・過去形・状態不整合）の安全棄却（`escalate_system2`）を同時に行うマルチクラス＋棄却型ルーター**である（[PAPER_JA.md](PAPER_JA.md) §1, §3、[README.md](../README.md) 冒頭）。
+`pico-intent-router` における運動反射とは、生活支援ロボット・スマート家電向け発話を受け取り、**個別スキル（10〜12 ツール）への直接ディスパッチと危険側発話（OOS・否定・過去形・状態不整合）の安全棄却（`escalate_system2`）を同時に行うマルチクラス＋棄却型ルーター**である（[PAPER_JA.md](PAPER_JA.md) §1, §3、[README.md](../README.md) 冒頭）。
 
 - **3 階層責務モデル**:
   - **Layer -1（安全工学・ML 外）**: ハードウェア非常停止、ウェイクワード（KWS）、物理インタロック等（本リポジトリの ML ルーター外で担保）。
@@ -143,7 +143,7 @@
 2. **エッジ実機（Raspberry Pi 5 / Jetson Orin Nano 等 ARM64 CPU）での実測レイテンシ（p50/p95/p99）・メモリ・消費電力**（現行の v2.1 監査 CPU / Colab CPU とも CPU 型番未記録）。
 3. **実 LLM ジャッジの誤り率を含む長期自己強化ドリフト**（夜間ログ収集・教師合成パイプラインのオンライン運用試験）。
 
-### `atto-router-pilot` 固有の未測定事項
+### `pico-intent-router` 固有の未測定事項
 1. **実マイク・残響下での実 ASR パイプライン統合評価**（現行はテキスト規則摂動のみ）。
 2. **20 ツール以上へのスケーリング時のツール間誤選択（Wrong-Tool）と OOS 誤実行の挙動**（現行は 10→12 スキル）。
 3. **ツール別リスク階層（`read_only` vs 不可逆アクチュエーション）に基づく重み付き物理リスク評価、状態 TTL 鮮度切れ、および System 2 通信断時のオフライン縮退挙動**。

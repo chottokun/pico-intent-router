@@ -1,6 +1,6 @@
 # 自己学習（Nightly Dreaming）ループ実地検証レポート
 
-本ドキュメントは、`atto-router-pilot` における自己学習（Nightly Dreaming）ループの実装範囲の切り分けと、実モデル `PicoIntent-JA-90` 上での多条件実地検証（複数シード・独立 held-out 追跡・10サイクル連続 Tx-2 ストレス・露骨/微細汚染注入と回復）の実測結果を記録する。
+本ドキュメントは、`pico-intent-router` における自己学習（Nightly Dreaming）ループの実装範囲の切り分けと、実モデル `PicoIntent-JA-90` 上での多条件実地検証（複数シード・独立 held-out 追跡・10サイクル連続 Tx-2 ストレス・露骨/微細汚染注入と回復）の実測結果を記録する。
 
 ---
 
