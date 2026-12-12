@@ -6,6 +6,7 @@ NeuML 社の英語向け極小埋め込みモデル構造（`Atto`）を参照�
 
 - **論文稿（v2.1）**: [docs/PAPER_JA.md](docs/PAPER_JA.md)
 - **技術知見総括レポート（v2.1）**: [docs/TECHNICAL_REPORT_JA.md](docs/TECHNICAL_REPORT_JA.md)
+- **運動反射の形成と評価**: [docs/REFLEX_FORMATION_EVAL_JA.md](docs/REFLEX_FORMATION_EVAL_JA.md)
 - **モデルカード & ライセンス**: [models/MODEL_CARD.md](models/MODEL_CARD.md) / [models/LICENSE-WEIGHTS.txt](models/LICENSE-WEIGHTS.txt) / [NOTICE](NOTICE)
 - **ゼロからのベースモデル学習手順**: [training/README.md](training/README.md)
 
@@ -28,7 +29,8 @@ pico-intent-router/
 ├── README.md                                # 本ドキュメント
 ├── docs/
 │   ├── PAPER_JA.md                          # 論文稿（v2.1: 公開前クリティカル監査反映済み）
-│   └── TECHNICAL_REPORT_JA.md               # 技術知見総括レポート（論理構成版 v2.1）
+│   ├── TECHNICAL_REPORT_JA.md               # 技術知見総括レポート（論理構成版 v2.1）
+│   └── REFLEX_FORMATION_EVAL_JA.md          # 運動反射の形成・抑制・上昇境界・弱点評価
 ├── configs/
 │   ├── physical_ai_candidates.json          # 初期10スキル定義・指示代名詞ガード
 │   └── router_defaults.json                 # 推奨ハイパーパラメータ（v2 監査反映済み）
