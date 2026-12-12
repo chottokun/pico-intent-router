@@ -1,5 +1,7 @@
 # 極小日本語埋め込みモデルによる自律継続学習型フィジカル AI 意図ルーター：非対称 2 レーン構造・安全昇格ゲートおよび超小型領域のスケーリング特性（v2.1 公開版）
 
+> **位置づけ（v2.1 稿と後続の境界評価）**: 本稿は v2.1 時点の凍結文書であり、v2.1 以降の自己学習ループの実装範囲・Held199 低下・カナリア境界および未測定領域の詳細は [SELF_LEARNING_EVIDENCE_JA.md](SELF_LEARNING_EVIDENCE_JA.md) と [REFLEX_FORMATION_EVAL_JA.md](REFLEX_FORMATION_EVAL_JA.md) を参照してください。
+
 **Self-Learning Intent Routing for Physical AI via Ultra-Compact Japanese Embeddings: Asymmetric Two-Lane Architecture, Decoupled Promotion Gates, and Sub-Million Parameter Scaling Laws (Version 2.1)**
 
 - **日付**: 2026年12月（改訂版 v2.1 / GitHub 公開検証対応）

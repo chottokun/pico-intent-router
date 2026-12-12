@@ -1,5 +1,7 @@
 # Pico-Intent-Router 技術知見総括レポート（論理構成版 v2.1）
 
+> **位置づけ（v2.1 稿と後続の境界評価）**: 本レポートは v2.1 時点の凍結文書であり、v2.1 以降の自己学習ループの実装範囲・Held199 低下・カナリア境界および未測定領域の詳細は [SELF_LEARNING_EVIDENCE_JA.md](SELF_LEARNING_EVIDENCE_JA.md) と [REFLEX_FORMATION_EVAL_JA.md](REFLEX_FORMATION_EVAL_JA.md) を参照してください。
+
 **極小日本語埋め込みモデル（`PicoIntent-JA-90`）による自律継続学習型フィジカル AI 意図ルーターの設計原理・実証結果・スケーリング則・批判的査読監査と公開前検証**
 
 - **対象リポジトリ**: `pico-intent-router`（v0.3.2）
