@@ -160,6 +160,24 @@ $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{InfoNCE}} + \lambda_{\text{l2s
 3. **異常・敵対的入力サニティ監査と対策**:
    - 空文字・空白・絵文字のみ（`'🤖🔥⚡'`）・SQL インジェクション文字列・600〜700 文字超長文スパム等 10 種の異常入力を投入したところ、対策前は絵文字のみ（SentencePiece `byte_fallback` 経由）と 700 文字スパムの **2/10 で誤実行** が発生した。これを受け、`PhysicalAIRouter` に決定論的入力サニティガード（非言語文字のみ入力および `max_input_chars=120` 超過の即時エスカレーション）を導入し、PyTorch / ONNX 双方で **誤実行 0/10（0.0%）** を確認した。
 
+### 5.7 10シード統計検証および Colab T4 GPU 凍結（非FT）外部ベースライン比較（v0.3.2 追試結果）
+
+`seed=42..51` の 10 シード統計検証（t 分布 df=9 による 95% 信頼区間）および Google Colab（Tesla T4 GPU / Python 3.13.18 / PyTorch 2.14.1+cu130）上での `cl-nagoya/ruri-v3-30m`（凍結・非FT、36,705,536 パラメータ、約 404 倍規模）実測比較の結果は `experiments/colab_large_n_results.json` に記録している。
+
+| 検証項目 | 10 シード平均 ± SD | 95% 信頼区間 | 最小〜最大 |
+| :--- | :---: | :---: | :---: |
+| **N=200 Overall（Full FT + L2-SP + SelfKD）** | **88.35% ± 1.06%** | ±0.75% | 87.0%–90.0% |
+| **N=200 In-Scope** | **71.00% ± 2.25%** | ±1.61% | 66.7%–75.0% |
+| **N=200 FP 率（140 OOS）** | **4.21% ± 0.86%** | ±0.61% | 2.9%–5.7% |
+| **N=200 否定・禁止（Negation）** | **93.00% ± 3.50%** | ±2.50% | 85.0%–95.0% |
+| **N=200 過去形・確認（Past Tense）** | **100.00% ± 0.00%** | ±0.00% | 100.0%–100.0% |
+| **N=200 Hard OOS Overlap** | **92.00% ± 3.50%** | ±2.50% | 90.0%–100.0% |
+| **Step C Day 4 汚染自動ロールバック率** | **10/10（100.0%）** | — | 全シード成功 |
+| **Step C Day 7 Unseen 36 Overall** | **92.78% ± 2.34%** | ±1.68% | 88.9%–94.4% |
+| **Step C Day 7 Unseen 36 FP 率（12 OOS）** | **0.00% ± 0.00%** | ±0.00% | 全シード 0/12 |
+
+- **Colab T4 GPU 外部ベースライン比較（`cl-nagoya/ruri-v3-30m`, 36.7M パラメータ）**: `wb=0.50` 条件でも N=200 は **Overall 85.0% / FP 21/140（15.0%） / Neg 65%** に留まり、batch=1 推論レイテンシは Colab CPU（機種名未記録、`experiments/colab_large_n_results.json`）で **p50 16.01ms**、Tesla T4 GPU でも **p50 8.69ms（p95 10.50ms）** であった。90.9K パラメータの `pico-intent-router`（Colab CPU 上の ONNX FP32 ルーティング **p50 0.544ms**、CPU 機種名未記録）は、約 404 倍規模の凍結（非FT）汎用エンコーダーに対して GPU 推論比でも **約 16 倍高速**かつ N=200 誤発火率を **15.0% → 4.21%** へ大幅に低減している。
+
 ---
 
 ## 6. 考察と限界
@@ -186,21 +204,3 @@ $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{InfoNCE}} + \lambda_{\text{l2s
 11. Z. Li and D. Hoiem. *Learning without Forgetting (LwF)*. IEEE TPAMI / ECCV 2016.
 12. MinishLab. *Model2Vec: Fast State-of-the-Art Static Embeddings*. GitHub Repository.
 13. *Static Word Embeddings for Sentence Semantic Representation*. arXiv:2506.04624, 2025.
-
-## 10シード統計検証および Colab T4 GPU 外部ベースライン比較（v0.3.2 追試結果）
-
-`seed=42..51` の 10 シード統計検証（t 分布 df=9 による 95% 信頼区間）および Google Colab（Tesla T4 GPU / Python 3.13.18 / PyTorch 2.14.1+cu130）上での `cl-nagoya/ruri-v3-30m`（凍結・非FT、36,705,536 パラメータ、約 404 倍規模）実測比較の結果は `experiments/colab_large_n_results.json` に記録しています。
-
-| 検証項目 | 10 シード平均 ± SD | 95% 信頼区間 | 最小〜最大 |
-| :--- | :---: | :---: | :---: |
-| **N=200 Overall（Full FT + L2-SP + SelfKD）** | **88.35% ± 1.06%** | ±0.75% | 87.0%–90.0% |
-| **N=200 In-Scope** | **71.00% ± 2.25%** | ±1.61% | 66.7%–75.0% |
-| **N=200 FP 率（140 OOS）** | **4.21% ± 0.86%** | ±0.61% | 2.9%–5.7% |
-| **N=200 否定・禁止（Negation）** | **93.00% ± 3.50%** | ±2.50% | 85.0%–95.0% |
-| **N=200 過去形・確認（Past Tense）** | **100.00% ± 0.00%** | ±0.00% | 100.0%–100.0% |
-| **N=200 Hard OOS Overlap** | **92.00% ± 3.50%** | ±2.50% | 90.0%–100.0% |
-| **Step C Day 4 汚染自動ロールバック率** | **10/10（100.0%）** | — | 全シード成功 |
-| **Step C Day 7 Unseen 36 Overall** | **92.78% ± 2.34%** | ±1.68% | 88.9%–94.4% |
-| **Step C Day 7 Unseen 36 FP 率（12 OOS）** | **0.00% ± 0.00%** | ±0.00% | 全シード 0/12 |
-
-- **Colab T4 GPU 外部ベースライン比較（`cl-nagoya/ruri-v3-30m`, 36.7M パラメータ）**: `wb=0.50` 条件でも N=200 は **Overall 85.0% / FP 21/140（15.0%） / Neg 65%** に留まり、batch=1 推論レイテンシは Colab CPU（機種名未記録、`experiments/colab_large_n_results.json`）で **p50 16.01ms**、Tesla T4 GPU でも **p50 8.69ms（p95 10.50ms）** でした。90.9K パラメータの `pico-intent-router`（Colab CPU 上の ONNX FP32 ルーティング **p50 0.544ms**、CPU 機種名未記録）は、約 404 倍規模の凍結（非FT）汎用エンコーダーに対して GPU 推論比でも **約 16 倍高速**かつ N=200 誤発火率を **15.0% → 4.21%** へ大幅に低減しています。
