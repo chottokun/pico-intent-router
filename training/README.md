@@ -14,7 +14,7 @@ pip install -e ".[pretrain]"
 
 | Stage | スクリプト | 入力データ / 教師 | 推奨環境・所要時間 | 出力物 & 実測指標 |
 | :---: | :--- | :--- | :--- | :--- |
-| **1** | `training/train_tokenizer.py` | 日本語 Wikipedia `20231101.ja` shard 0（4万記事・40万文） | CPU / 数十秒 | `pico_intent_ja_sp.model`（3,072語彙, `byte_fallback=True`, 283 KB） |
+| **1** | `training/train_tokenizer.py` | 日本語 Wikipedia `20231101.ja` shard 0（スクリプト既定: 4万記事・40万文 ※同梱バイナリ生成時の `max_articles` 40k/60k は `models/PROVENANCE.json` の通り未確定） | CPU / 数十秒 | `pico_intent_ja_sp.model`（3,072語彙, `byte_fallback=True`, 283 KB） |
 | **2** | `training/pretrain_mlm.py` | 日本語 Wikipedia 6万文（256トークンパッキング） | Colab T4 / 約50秒 | `mlm_base/model.safetensors`（2,000 steps, loss `8.030 → 4.95`） |
 | **3** | `training/distill_general.py` | JSNLI 2万トリプレット ＋ `cl-nagoya/ruri-v3-310m` | Colab L4 / 約2.5分 | `embed/pico_intent_ja_90.safetensors`（625 steps, eval acc `0.516 → 0.860`） |
 
