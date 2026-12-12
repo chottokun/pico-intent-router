@@ -1,0 +1,217 @@
+{
+  "date": "2026-12-12",
+  "environment": {
+    "description": "Linux x86_64 CPU environment (8 cores, PyTorch 2.15.0+cpu, onnxruntime 1.32.0)",
+    "batch_size": 1,
+    "intra_op_num_threads": 1,
+    "torch_num_threads": "default"
+  },
+  "results": [
+    {
+      "script": "experiments/verify_reproducibility.py",
+      "command": ".venv/bin/python experiments/verify_reproducibility.py",
+      "exit_code": 0,
+      "wall_time_sec": 132.81,
+      "key_measured_values": {
+        "checksums": "4/4 PASS",
+        "onnx_parity_min_cos": 1.0,
+        "onnx_parity_cpu_p50_ms": 0.342,
+        "step_c_day7_overall": "91.7%",
+        "step_c_day7_in_scope": "87.5%",
+        "step_c_day7_fp": "0/12 (0.0%)",
+        "step_c_cartridge_size": "783.9 KB (0.77 MB)",
+        "n200_seed42_overall": "88.5%",
+        "n200_seed42_in_scope": "71.7%",
+        "n200_seed42_fp": "6/140 (4.3%)",
+        "n200_seed42_p50_ms": 2.93
+      },
+      "documented_values": {
+        "README.md_BLOG_JA": "Colab CPU ONNX 0.214 ms (約 0.21 ms); Step C 91.7% / 87.5% / 0/12 / 783.9 KiB; N=200 seed=42 88.5% / 4.3%"
+      },
+      "match": "latency-environment-dependent",
+      "notes": "All checksums, parity, Step C, and N=200 deterministic values match 100% exactly. ONNX embedder CPU p50 is 0.342 ms vs Colab CPU 0.214 ms."
+    },
+    {
+      "script": "experiments/reproduce_release_audit.py",
+      "command": ".venv/bin/python experiments/reproduce_release_audit.py",
+      "exit_code": 0,
+      "wall_time_sec": 42.51,
+      "key_measured_values": {
+        "agreement": "36/36 (100.0%)",
+        "pytorch_cartridge": "Overall=91.7% InScope=87.5% FP=0/12 p50=3.360ms",
+        "onnx_cartridge": "Overall=91.7% InScope=87.5% FP=0/12 p50=0.705ms (4.76x faster)",
+        "jaccard_median": 0.235,
+        "jaccard_p90": 0.500,
+        "jaccard_max": 0.810,
+        "low_sim_n144": "Overall=86.1% FP=6/100 (6.0%) Neg=92%(11/12) Past=100%(5/5) hOOS=94%(17/18)",
+        "high_sim_n56": "Overall=94.6% FP=1/40 (2.5%)",
+        "adversarial_fp": "PT=0/10 ONNX=0/10"
+      },
+      "documented_values": {
+        "README.md_PAPER_JA": "36/36 (100%); v2.1 CPU audit PT 2.073ms / ONNX 0.450ms (4.61x); Colab CPU PT 2.329ms / ONNX 0.544ms (4.28x); Jaccard 0.235/0.500/0.810; Low-sim 86.1% / 6.0%; Adversarial 0/10"
+      },
+      "match": "latency-environment-dependent",
+      "notes": "All deterministic metrics match 100% exactly. Current CPU p50 is 0.705 ms ONNX / 3.360 ms PyTorch (4.76x speedup)."
+    },
+    {
+      "script": "experiments/reproduce_critical_audit.py",
+      "command": ".venv/bin/python experiments/reproduce_critical_audit.py --model-dir ./models",
+      "exit_code": 0,
+      "wall_time_sec": 695.04,
+      "key_measured_values": {
+        "tfidf_c8_p05": "Orig60=68.3% N200=79.0% In=30.0% FP=0/140",
+        "ruri_v3_30m_status": "ruri-v3-30m skipped: Can't load tokenizer for 'cl-nagoya/ruri-v3-30m'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'cl-nagoya/ruri-v3-30m' is the correct path to a directory containing all relevant files for a TokenizersBackend tokenizer.",
+        "loo_full_proposed": "Orig60=93.3±1.4% N200=87.5±0.7% In=70.0% FP=5.0±0.6%",
+        "loo_wo_margin_loss": "Orig60=93.9±0.8% N200=88.0±1.1% In=71.7% FP=5.0±0.6%",
+        "exp4a_replay_r3": "Orig60=91.7% N200=87.5% FP=5.0% Neg=90% Past=100% hOOS=95%",
+        "exp4b_noise_10_20": "Noise 10%: N200=83.0% FP=9.3%; Noise 20%: N200=84.0% FP=8.6%",
+        "exp5_whitespace_strip": "clean 88.5% / filler 86.5% / punct 86.0% / hira 87.5%"
+      },
+      "documented_values": {
+        "PAPER_JA_s5": "All TF-IDF, LOO ablation, sensitivity, sequential forgetting, subtle noise, and whitespace normalization values match; ruri-v3-30m requires HuggingFace download"
+      },
+      "match": "exact",
+      "notes": "All local experiments match 100% exactly. ruri-v3-30m was skipped by the script because the sandboxed environment has no network access to Hugging Face Hub."
+    },
+    {
+      "script": "experiments/reproduce_followup_audit.py",
+      "command": ".venv/bin/python experiments/reproduce_followup_audit.py --out-json ../rerun_logs_20261212/atto_followup_audit.json",
+      "exit_code": 0,
+      "wall_time_sec": 690.06,
+      "key_measured_values": {
+        "audit1_5seed_l2sp_selfkd": "Orig60=93.0±1.6% N200=88.4±0.8% InScope=72.3±1.7% FP=4.7±0.7%",
+        "audit2_sample_efficiency": "0%->72.2%, 25%(15ex)->80.2%, 50%(30ex)->85.5%, 75%(45ex)->86.0%, 100%(60ex)->88.0%",
+        "audit3_asr_hybrid": "clean 89.0%/5.0%, filler 87.0%/4.3%, punct 85.0%/10.7%, hira 89.0%/3.6%"
+      },
+      "documented_values": {
+        "PAPER_JA_s5_5": "Identical across all 5-seed, sample-efficiency, and ASR perturbation metrics"
+      },
+      "match": "exact",
+      "notes": "100% exact match."
+    },
+    {
+      "script": "experiments/reproduce_scaling_law.py",
+      "command": ".venv/bin/python experiments/reproduce_scaling_law.py --out-json ../rerun_logs_20261212/atto_scaling_law.json",
+      "exit_code": 0,
+      "wall_time_sec": 525.64,
+      "key_measured_values": {
+        "axis_a_scratch": "48K: 83.5±0.7%, 90K: 84.7±1.2%, 180K: 85.5±1.1%, 320K: 84.0±2.3%, 1.41M: 83.5±0.7%",
+        "axis_b_adapter": "r=8: 81.0%, r=16: 81.0%, r=32: 81.5%, r=64: 83.0±0.4%, r=128: 83.7±0.5%",
+        "axis_b_p50_ms": [2.87, 2.86, 2.80, 2.91, 2.80]
+      },
+      "documented_values": {
+        "PAPER_JA_s5_4": "Axis A and Axis B accuracies match; 51K-962K controlled distillation + MASSIVE 18 are not in this script"
+      },
+      "match": "exact",
+      "notes": "100% exact match on all Axis A & Axis B accuracy/FP metrics."
+    },
+    {
+      "script": "experiments/reproduce_step_c_multiday.py",
+      "command": ".venv/bin/python experiments/reproduce_step_c_multiday.py",
+      "exit_code": 0,
+      "wall_time_sec": 70.91,
+      "key_measured_values": {
+        "day7_overall": "91.7%",
+        "day7_in_scope": "87.5%",
+        "day7_fp": "0/12 (0.0%)",
+        "cartridge_size": "783.9 KB (0.77 MB)"
+      },
+      "documented_values": {
+        "README.md_BLOG_JA": "91.7% / 87.5% / 0/12 / 783.9 KiB (0.77 MiB)"
+      },
+      "match": "exact",
+      "notes": "100% exact match. Deleted generated outputs/ directory after run."
+    },
+    {
+      "script": "experiments/verify_self_learning_loop.py",
+      "command": "PYTHONPATH=src:experiments .venv/bin/python experiments/verify_self_learning_loop.py --out-json ../rerun_logs_20261212/atto_self_learning_loop.json",
+      "exit_code": 0,
+      "wall_time_sec": 523.74,
+      "key_measured_values": {
+        "exp_a_day6": "D7=93.5±1.6% (FP=0.0%), Held199=65.2±1.0% (FP=36.0%, Neg=18.3%, Past=18.3%)",
+        "exp_b_cycle10": "Orig60=98.3%, D7=91.7%, Held199=70.4% (FP=24.5%, Neg=40.0%, Past=50.0%), 5/10 Tx-2 rollbacks",
+        "exp_c_generic_only": "step3_subtle_corrupt PROMOTED Gen v2, Held199 FP=47.5%",
+        "exp_c_known_canary_4_6": "step3_subtle_corrupt ROLLBACK Gen v1, step4 Held199 60.3% (FP=38.1%)",
+        "exp_c_disjoint_canary_0_6": "step1_normal_day1 ROLLBACK Gen v0 stuck"
+      },
+      "documented_values": {
+        "SELF_LEARNING_EVIDENCE_JA.md": "Identical across Exp A, Exp B, and Exp C"
+      },
+      "match": "exact",
+      "notes": "100% exact match."
+    },
+    {
+      "script": "experiments/reproduce_n200_selfkd.py",
+      "command": ".venv/bin/python experiments/reproduce_n200_selfkd.py",
+      "exit_code": 0,
+      "wall_time_sec": 179.34,
+      "key_measured_values": {
+        "frozen": "Orig60=96.7%, N200=79.0%, In=66.7%, FP=22/140(15.7%)",
+        "full_ft": "Orig60=90.0%, N200=87.5%, In=63.3%, FP=3/140(2.1%)",
+        "selfkd": "Orig60=96.7%, N200=87.5%, In=68.3%, FP=6/140(4.3%)",
+        "l2sp_selfkd": "Orig60=95.0%, N200=88.5%, In=71.7%, FP=6/140(4.3%)",
+        "adapter_r32": "Orig60=91.7%, N200=82.5%, In=61.7%, FP=12/140(8.6%)"
+      },
+      "documented_values": {
+        "PAPER_JA_s5_2": "Identical across all 5 methods (seed=42)"
+      },
+      "match": "exact",
+      "notes": "100% exact match."
+    },
+    {
+      "script": "experiments/export_onnx.py",
+      "command": ".venv/bin/python experiments/export_onnx.py --out-onnx /tmp/pilot_export_rerun.onnx",
+      "exit_code": 0,
+      "wall_time_sec": 10.87,
+      "key_measured_values": {
+        "exported_bytes": 672047,
+        "parity_min_cosine": 1.0,
+        "cpu_p50_ms": 0.305
+      },
+      "documented_values": {
+        "models_general_fp32_bytes": 692689,
+        "colab_cpu_p50_ms": 0.214
+      },
+      "match": "latency-environment-dependent",
+      "notes": "Parity min_cosine=1.000000 exact. Re-exported ONNX is 672,047 B vs bundled 692,689 B due to current PyTorch 2.15 torch.export ONNX exporter version. CPU p50 is 0.305 ms vs Colab CPU 0.214 ms."
+    },
+    {
+      "script": "docs/REFLEX_FORMATION_EVAL_JA.md §8 inline seed=42",
+      "command": "PYTHONPATH=src:experiments .venv/bin/python -c '... (seed=42 inline eval)'",
+      "exit_code": 0,
+      "wall_time_sec": 70.84,
+      "key_measured_values": {
+        "overall": "0.89 (178/200)",
+        "in_scope": "0.75 (45/60)",
+        "fp": "7/140 (0.05)",
+        "wrong_tool": 4,
+        "over_esc": "11 (state_mismatch=5, deictic_guard=4, neg_bank_suppressed=2)",
+        "subcats": "colloquial_asr_indirect 45/60, deictic 11/12, hard_oos_overlap 18/20, monologue_tv_oos 38/40, multi_intent 12/12, negation_prohibition 19/20, past_tense_confirm 20/20, state_mismatch 15/16"
+      },
+      "documented_values": {
+        "REFLEX_FORMATION_EVAL_JA.md_s5_2": "Identical on all 8 subcats, Wrong-Tool/Over-Esc split, and all 20 tau_abs x tau_margin grid cells"
+      },
+      "match": "exact",
+      "notes": "100% exact match."
+    },
+    {
+      "script": "static_checks (models/*)",
+      "command": "(cd models && sha256sum -c SHA256SUMS.txt) && stat -c '%n %s' models/*",
+      "exit_code": 0,
+      "wall_time_sec": 0.1,
+      "key_measured_values": {
+        "sha256_all_ok": true,
+        "safetensors_bytes": 366216,
+        "sp_model_bytes": 283239,
+        "general_fp32_onnx_bytes": 692689,
+        "sts_fp32_onnx_bytes": 605394
+      },
+      "documented_values": {
+        "SHA256SUMS.txt": "4/4 match",
+        "PROVENANCE.json": "All 4 byte sizes and SHA256 hashes match"
+      },
+      "match": "exact",
+      "notes": "sts_fp32.onnx exists (605,394 B) and passes SHA256SUMS.txt."
+    }
+  ]
+}
