@@ -154,7 +154,7 @@ python3 experiments/reproduce_critical_audit.py --model-dir ./models
 
 ## 10シード統計検証および Colab T4 GPU 凍結（非FT）外部ベースライン比較（v0.3.2 追試結果）
 
-`seed=42..51` の 10 シード統計検証（t 分布 df=9 による 95% 信頼区間）および Google Colab（Tesla T4 GPU / Python 3.13.18 / PyTorch 2.14.1+cu130）上での `cl-nagoya/ruri-v3-30m`（凍結・非FT、36,705,536 パラメータ、約 404 倍規模）実測比較の結果は `experiments/colab_large_n_results.json` に記録しています。
+`seed=42..51` の 10 シード統計検証（t 分布 df=9 による 95% 信頼区間）および Google Colab（Tesla T4 GPU / Python 3.13.18 / PyTorch 2.14.1+cu130）上での `cl-nagoya/ruri-v3-30m`（凍結・非FT、36,705,536 パラメータ、約 404 倍規模）実測比較の結果は `experiments/colab_large_n_results.json` に記録しています（日付付き履歴スナップショット：JSON 記録時点 2026-12-11 は `pytest` 14/14、現行は 16/16）。
 
 | 検証項目 | 10 シード平均 ± SD | 95% 信頼区間 | 最小〜最大 |
 | :--- | :---: | :---: | :---: |
