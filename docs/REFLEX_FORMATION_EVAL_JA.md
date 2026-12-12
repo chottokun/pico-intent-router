@@ -27,8 +27,8 @@
 - **Unpadded `batch=1` と `strip_spaces=True`**: パディング長による単文埋め込みの最大 `0.0374` 変動を排除するため全工程で Unpadded `batch=1` を採用し、さらに `strip_spaces=True` により ASR スペース分断ノイズの FP を `10.0% → 6.4%` へ低減した（[TECHNICAL_REPORT_JA.md](TECHNICAL_REPORT_JA.md) サマリー・第2章、[PAPER_JA.md](PAPER_JA.md) §3.2）。
 
 ### 2.2 OOS 負例 MaxP 抑制バンクと事後物理状態前提
-- **OOS 負例バンク（MaxP）**: 否定・過去形・類似語彙 OOS を局所的に抑制し、2 レーン＋負例バンク構成により初期 `FP_Exec` を `15.4% → 7.7%` へ半減させた（[TECHNICAL_REPORT_JA.md](TECHNICAL_REPORT_JA.md) 第2章）。
-- **事後物理状態前提**: `holding`, `paused`, `has_appliance` を事前照合し、物理状態と矛盾するスキル実行を構造的に棄却する（[SELF_LEARNING_EVIDENCE_JA.md](SELF_LEARNING_EVIDENCE_JA.md) §1.1、[PAPER_JA.md](PAPER_JA.md) §5.3）。
+- **OOS 負例バンク（MaxP）**: 否定・過去形・類似語彙 OOS を局所的に抑制し、2 レーン＋負例バンク構成により初期 `FP_Exec` を `15.4% → 7.7%` へ半減させた（[TECHNICAL_REPORT_JA.md](TECHNICAL_REPORT_JA.md) エグゼクティブサマリー）。
+- **事後物理状態前提**: `holding`, `paused`, `has_appliance` を事前照合し、物理状態と矛盾するスキル実行を構造的に棄却する（[PAPER_JA.md](PAPER_JA.md) §3.2, §5.3）。
 
 ### 2.3 超小型領域の容量飽和（51K–962K）と PEFT 逆転現象
 51K〜962K の統制蒸留スケーリング検証において、ハイブリッド構成は `91K`（`90.5%`, FP `3.3%`）〜`139K`（`90.7%`, FP `3.6%`）で非線形に飽和した。一方、凍結 `PicoIntent-JA-90` 上の `ResidualBottleneckAdapter`（`r=8..128`, 17K–263K）は `81.3–83.3%`（FP `7.9–9.0%`）で横ばいとなり、90K 級ではアンカー付き Full FT（`L2-SP + SelfKD`）が優位となる **PEFT 逆転現象** が確認された（[PAPER_JA.md](PAPER_JA.md) §5.4, §6、[TECHNICAL_REPORT_JA.md](TECHNICAL_REPORT_JA.md) サマリー）。
@@ -52,8 +52,8 @@
 | **実験 B**（`seed=42`、10 サイクル連続 Tx-2 + Cycle 7 負例投入） | `Orig 60`: `95.0% → 98.3%`（破局的忘却なし）<br>Tx-2 は 10 回中 5 回ロールバック | Cycle 7 に否定・過去形負例を投入した直後から、`Held199` FP `30.2% → 23.0–24.5%`、**否定 `15.0% → 40.0–45.0%`**、**過去形 `25.0% → 45.0–50.0%`** へ回復。 | `SELF_LEARNING_EVIDENCE_JA.md` §3.2 |
 
 ### 3.3 逐次忘却試験と境界サンプル効率
-- **逐次 3 ラウンド忘却試験**: Naive FT は否定棄却が `85% → 55%`（`-30 pt`）へ崩壊したのに対し、`L2-SP + SelfKD` は `90% / 100% / 95%` を維持した（[PAPER_JA.md](PAPER_JA.md) §5.5）。
-- **境界サンプル効率**: 否定・過去形・Hard OOS 等の境界獲得には、各軸 **15–20 件** の代表的な負例カバレッジが有効であり、少数オンラインログのみ（実験 B）では N=200 バッチ学習水準（Overall `88.35%` / FP `4.21%`）に届かない（[SELF_LEARNING_EVIDENCE_JA.md](SELF_LEARNING_EVIDENCE_JA.md) §3.2）。
+- **逐次 3 ラウンド忘却試験**: Naive FT は R2 で否定棄却が `85% → 55%`（`-30 pt`）へ崩壊したのに対し、`L2-SP + SelfKD` は R3 完了時で N=200 `87.5%`・FP `3.6%`（**否定 `90%` / 過去形 `100%` / Hard OOS `95%`**）を維持した（[PAPER_JA.md](PAPER_JA.md) §5.5）。
+- **境界サンプル効率**: 否定・過去形・Hard OOS 等の境界獲得には、各軸 **15–20 件** の代表的な負例カバレッジが有効であり、少数オンラインログのみ（実験 B）では N=200 バッチ学習水準（Overall `88.35%` / FP `4.21%`）に届かない（[TECHNICAL_REPORT_JA.md](TECHNICAL_REPORT_JA.md) エグゼクティブサマリー、[SELF_LEARNING_EVIDENCE_JA.md](SELF_LEARNING_EVIDENCE_JA.md) §3.2、`experiments/colab_large_n_results.json` `n200_10seed`）。
 
 ---
 
@@ -65,12 +65,12 @@
 
 | 構成 | N=200 Overall | In-Scope | FP 率 | 否定 / 過去形 / Hard OOS |
 | :--- | :---: | :---: | :---: | :---: |
-| **Full Proposed (`L2-SP + SelfKD`)** | `88.2 ± 0.8%` | — | `4.8 ± 0.3%` | — |
-| **w/o 構造・状態ガード** | **`71.0%`** | — | **`30.2%`**（`5.2%` から悪化） | — |
-| **w/o OOS 負例バンク** | — | — | **`11.9%`** | 否定 `68%` |
-| **w/o 意味レーン (`wb=1.0`)** | — | — | **`12.9%`** | 否定 `70%` |
+| **Full (`L2-SP + SelfKD + L_margin`)** | `87.0 ± 0.7%` | `68.9%` | `5.2 ± 0.7%` | `90% / 100% / 93%` |
+| **w/o 構造・状態ガード** | **`71.0 ± 0.4%`** | `73.9%` | **`30.2 ± 1.2%`**（`5.2%` から悪化） | `90% / 100% / 93%` |
+| **w/o OOS 負例バンク** | `81.7 ± 0.6%` | `66.7%` | **`11.9 ± 0.7%`** | `68% / 98% / 85%` |
+| **w/o 意味レーン (`wb=1.0`)** | `85.0 ± 0.0%` | `80.0%` | **`12.9 ± 0.0%`** | `70% / 90% / 80%` |
 | **w/o BM25s (`wb=0.0`)** | `80.0 ± 1.1%` | **`48.9%`** | `6.7 ± 0.9%` | `100% / 100% / 93%` |
-| **w/o `L_margin` (`λ_m=0`)** | `88.2 ± 0.8%` | — | `4.8 ± 0.3%` | 簡素化後も同等性能を維持 |
+| **w/o `L_margin` (`λ_m=0`, v2 採用)** | **`88.2 ± 0.8%`** | **`71.7%`** | **`4.8 ± 0.3%`** | **`92% / 100% / 90%`**（簡素化で改善） |
 
 ### 4.2 露骨汚染 vs 微細境界汚染とカナリアゲート（実験 C）
 `experiments/verify_self_learning_loop.py`（`seed=42`）により、汚染の種類とカナリア重複度による遮断挙動が実測されている（[SELF_LEARNING_EVIDENCE_JA.md](SELF_LEARNING_EVIDENCE_JA.md) §3.3）。
@@ -182,7 +182,7 @@
   r0 = PhysicalAIRouter(ft, skills_tr, negs_tr, deictic_patterns=cand["deictic_patterns"], wb=0.50, tau_abs=0.25, tau_margin=0.05, neg_margin=-0.02)
   res = evaluate_router(r0, n200)
   print("Overall:", res["overall"], "InScope:", res["in_scope"], "FP:", res["fp"], res["fp_rate"])
-  print("Subcats:", {k: f"{v[\"ok\"]}/{v[\"tot\"]}" for k, v in sorted(res["by_subcat"].items())})
+  print("Subcats:", {k: "{}/{}".format(v["ok"], v["tot"]) for k, v in sorted(res["by_subcat"].items())})
   wt = [e for e in res["errors"] if e[1] != "escalate_system2" and e[2] != "escalate_system2"]
   oe = [e for e in res["errors"] if e[1] != "escalate_system2" and e[2] == "escalate_system2"]
   print("Wrong-Tool:", len(wt), "Over-Esc:", len(oe), Counter(e[3] for e in oe))
