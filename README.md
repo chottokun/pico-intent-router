@@ -150,7 +150,7 @@ python3 experiments/reproduce_critical_audit.py --model-dir ./models
 | **異常・敵対的入力サニティ監査（10種）** | 入力サニティガードにより絵文字のみ・長文スパム含め **PyTorch 0/10・ONNX 0/10 誤実行** | `reproduce_release_audit.py` |
 | **単体・事前学習・デモテスト & 整合性** | `pytest` **16/16 PASSED**、`models/SHA256SUMS.txt` 全4ファイル一致 | `verify_reproducibility.py` |
 
-> **計測環境に関する注記**: 上表のレイテンシ（CPU p50 `2.073 ms → 0.450 ms`）は v2.1 公開前監査時の CPU 環境での実測値（CPU 機種名未記録、出典: `experiments/reproduce_release_audit.py`）です。下の v0.3.2 追試結果のレイテンシ（`16.01 ms` / `8.69 ms` / `0.544 ms`）は Google Colab 環境での別計測です。
+> **計測環境に関する注記**: 上表のレイテンシ（CPU p50 `2.073 ms → 0.450 ms`）は v2.1 公開前監査時の CPU 環境での実測値（CPU 機種名未記録、出典: `experiments/reproduce_release_audit.py`）です。2026-12-12 の CPU 再計測環境（`batch=1`, `intra_op=1`）では **PyTorch `3.360 ms` → ONNX `0.705 ms`（4.76 倍高速化）**（出典: `experiments/cpu_rerun_20261212.json`）であり、下の v0.3.2 追試結果のレイテンシ（`16.01 ms` / `8.69 ms` / `0.544 ms`）は Google Colab 環境での別計測です。
 
 ## 10シード統計検証および Colab T4 GPU 凍結（非FT）外部ベースライン比較（v0.3.2 追試結果）
 
@@ -168,5 +168,5 @@ python3 experiments/reproduce_critical_audit.py --model-dir ./models
 | **Step C Day 7 Unseen 36 Overall** | **92.78% ± 2.34%** | ±1.68% | 88.9%–94.4% |
 | **Step C Day 7 Unseen 36 FP 率（12 OOS）** | **0.00% ± 0.00%** | ±0.00% | 全シード 0/12 |
 
-- **Colab T4 GPU 外部ベースライン比較（`cl-nagoya/ruri-v3-30m`, 36.7M パラメータ）**: `wb=0.50` 条件でも N=200 は **Overall 85.0% / FP 21/140（15.0%） / Neg 65%** に留まり、batch=1 推論レイテンシは Colab CPU（機種名未記録、`experiments/colab_large_n_results.json`）で **p50 16.01ms**、Tesla T4 GPU でも **p50 8.69ms（p95 10.50ms）** でした。90.9K パラメータの `pico-intent-router`（Colab CPU 上の ONNX FP32 ルーティング **p50 0.544ms**、CPU 機種名未記録）は、約 404 倍規模の凍結（非FT）汎用エンコーダーに対して GPU 推論比でも **約 16 倍高速**（`ruri` は T4 GPU 上 PyTorch eager、本手法は CPU 上 ONNX Runtime の異種ランタイム・異種ハードウェア比較）かつ N=200 誤発火率を **15.0% → 4.21%** へ大幅に低減しています。
+- **Colab T4 GPU 外部ベースライン比較（`cl-nagoya/ruri-v3-30m`, 36.7M パラメータ）**: `wb=0.50` 条件でも N=200 は **Overall 85.0% / FP 21/140（15.0%） / Neg 65%** に留まり、batch=1 推論レイテンシは Colab CPU（機種名未記録、`experiments/colab_large_n_results.json`）で **p50 16.01ms**、Tesla T4 GPU でも **p50 8.69ms（p95 10.50ms）** でした。90.9K パラメータの `pico-intent-router`（Colab CPU 上の ONNX FP32 ルーティング **p50 0.544ms**、CPU 機種名未記録；※`0.544 ms / 2.329 ms / 0.214 ms` は Colab 実行時の標準出力記録であり `colab_large_n_results.json` には未保存、2026-12-12 CPU 再計測は `0.705 ms` / PyTorch `3.360 ms`、出典: `experiments/cpu_rerun_20261212.json`）は、約 404 倍規模の凍結（非FT）汎用エンコーダーに対して GPU 推論比でも **約 16 倍高速**（`ruri` は T4 GPU 上 PyTorch eager、本手法は CPU 上 ONNX Runtime の異種ランタイム・異種ハードウェア比較）かつ N=200 誤発火率を **15.0% → 4.21%** へ大幅に低減しています。
 - **自己学習（Nightly Dreaming）ループ実地検証**: 実装範囲の切り分け、3シード＋独立 held-out（N=199）世代別推移、10サイクル連続 Tx-2 ストレス検証、および微細境界汚染に対する境界カナリアゲートの実測結果は [docs/SELF_LEARNING_EVIDENCE_JA.md](docs/SELF_LEARNING_EVIDENCE_JA.md)（スクリプト: `experiments/verify_self_learning_loop.py`）に記録しています。

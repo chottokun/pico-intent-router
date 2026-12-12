@@ -33,7 +33,7 @@
 
 ## 2. 検証結果①：404倍大きい凍結（非FT）汎用エンコーダー（`ruri-v3-30m`）との比較
 
-評価には、訓練データとの重複ゼロ（Zero-Leakage）を検証した **N=200境界ベンチマーク**（In-Scope 60件 + 否定・過去形・Hard OOS等を含むOOS 140件）を用いました。外部ベースラインの計測は Google Colab（Tesla T4 GPU 15,360 MiB / Python 3.13.18 / PyTorch 2.14.1+cu130、Colab CPU 機種名は未記録、出典: `experiments/colab_large_n_results.json`）上で実測し、`pico-intent-router` は `seed=42..51` の **10シード統計検証**（t分布 df=9 による95%信頼区間）を実施しています。ONNX FP32 CPU ルーティングの `0.544ms`（`2.329ms → 0.544ms`、Embed `0.214ms`）も同一 Colab 検証時の CPU 環境（機種名未記録）での実測値です。
+評価には、訓練データとの重複ゼロ（Zero-Leakage）を検証した **N=200境界ベンチマーク**（In-Scope 60件 + 否定・過去形・Hard OOS等を含むOOS 140件）を用いました。外部ベースラインの計測は Google Colab（Tesla T4 GPU 15,360 MiB / Python 3.13.18 / PyTorch 2.14.1+cu130、Colab CPU 機種名は未記録、出典: `experiments/colab_large_n_results.json`）上で実測し、`pico-intent-router` は `seed=42..51` の **10シード統計検証**（t分布 df=9 による95%信頼区間）を実施しています。ONNX FP32 CPU ルーティングの `0.544ms`（`2.329ms → 0.544ms`、Embed `0.214ms`）も同一 Colab 検証時の CPU 環境標準出力からの記録（`colab_large_n_results.json` には未保存、CPU 機種名未記録；2026-12-12 CPU 再計測では ONNX E2E `0.705ms` / PyTorch `3.360ms` / Embed `0.342ms`、出典: `experiments/cpu_rerun_20261212.json`）です。
 
 | 手法・モデル | パラメータ数 | N=200 Overall | N=200 FP率 (140 OOS) | 否定・禁止 (Neg) | 過去形 (Past) | Hard OOS | 推論レイテンシ (p50) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |

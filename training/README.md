@@ -18,6 +18,8 @@ pip install -e ".[pretrain]"
 | **2** | `training/pretrain_mlm.py` | 日本語 Wikipedia 6万文（256トークンパッキング） | Colab T4 / 約50秒 | `mlm_base/model.safetensors`（2,000 steps, loss `8.030 → 4.95`） |
 | **3** | `training/distill_general.py` | JSNLI 2万トリプレット ＋ `cl-nagoya/ruri-v3-310m` | Colab L4 / 約2.5分 | `embed/pico_intent_ja_90.safetensors`（625 steps, eval acc `0.516 → 0.860`） |
 
+> **注**: Stage 2–3 の所要時間・loss・eval acc は初期構築時の Colab 実行参考値であり、元ログは本リポジトリに未同梱です（詳細は `models/PROVENANCE.json` を参照）。
+
 ## 実行手順（フル再現）
 
 ```bash
