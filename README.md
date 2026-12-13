@@ -1,10 +1,10 @@
 # pico-intent-router (v2.1 / 0.3.2)
 
-> 旧称 `atto-router-pilot`、2026-12-12 に `pico-intent-router` へ改名。
-
 **System 2 → System 1 認知コンパイラ（Self-Learning Physical AI Intent Router）** の再利用可能・追試験可能な Python パッケージです。
 
 > **位置づけ（Frozen Snapshot）**: 本リポジトリは Physical AI 向け多クラスツール分離（**運動反射 / Motor Reflex**）の**凍結スナップショット（v0.3.2）**であり、90K 埋め込みコアのみを共有する汎用 2 値 System 1/2 認知ルーター（`pico-s1s2-router`）とは独立した別プロジェクトです（詳細: [docs/REFLEX_FORMATION_EVAL_JA.md](docs/REFLEX_FORMATION_EVAL_JA.md) §1.2）。
+>
+> また、本リポジトリは実験的で勉強のための試作であり、従来のさまざまな検討や先行する手法を参考に構築して、その特徴と評価を記録したものです。実運用向けの完成品を主張するものではありません。
 
 NeuML 社の英語向け極小埋め込みモデル構造（`Atto`）を参照し、日本語 3,072 語彙 SentencePiece・日本語 Wikipedia MLM・`cl-nagoya/ruri-v3-310m` 汎用蒸留によって独自構築した極小日本語埋め込みモデル **`PicoIntent-JA-90`（90,912 パラメータ / 約 366 KB）** と、文字 N-gram `BM25s-MaxP` を組み合わせた **非対称 2 レーン構成（正例 Mean + 負例 MaxP 抑制バンク）** に、**分離 2 トランザクション Nightly Dreaming（Tx-1 / Tx-2）**・**境界カナリアゲート（Boundary Canary Gate）**・**`L2-SP + SelfKD` 正則化**・**ONNX Runtime FP32 推論（E2E 0.705 ms, batch=1 / intra_op=1 CPU再計測環境；v2.1 監査時 0.450 ms）** を統合しています。
 
@@ -15,7 +15,7 @@ NeuML 社の英語向け極小埋め込みモデル構造（`Atto`）を参照�
 - **モデルカード & ライセンス**: [models/MODEL_CARD.md](models/MODEL_CARD.md) / [models/LICENSE-WEIGHTS.txt](models/LICENSE-WEIGHTS.txt) / [NOTICE](NOTICE)
 - **ゼロからのベースモデル学習手順**: [training/README.md](training/README.md)
 
-> **English Summary**: `pico-intent-router` is a self-learning System 2 → System 1 intent router for Japanese Physical AI built on a custom **90,912-parameter** Japanese embedding model (`PicoIntent-JA-90`, ~366 KB; architecture adapted from NeuML's Apache-2.0 `Atto`, tokenizer and weights trained independently from scratch on Japanese Wikipedia + JSNLI). Combining an asymmetric dual-lane retriever (90K semantic mean + char 2–3gram `BM25s-MaxP` + negative suppression bank) with two-transaction Nightly Dreaming (`L2-SP + SelfKD` + Boundary Canary Gate) achieves **88.2±0.8% Overall / 4.8±0.3% FP** (3 seeds) on N=200 boundary tests (outperforming 404× larger frozen, non-fine-tuned `ruri-v3-30m` at 15.0% FP) and **0.705 ms** end-to-end CPU routing via FP32 ONNX (`batch=1`, `intra_op=1`, current CPU rerun; `0.450 ms` in v2.1 single-CPU audit env; `100%` parity on 36/36 Day 7 Unseen 36). Full 3-stage from-scratch training scripts (`training/`), audits (`experiments/`), and interactive CLI demo (`examples/demo_cli.py`) are included. Code: **Apache-2.0**; Weights: **CC BY-SA 4.0**.
+> **English Summary**: `pico-intent-router` is an experimental, study-oriented prototype, built with reference to various prior studies and existing approaches, recording the characteristics and evaluation of a self-learning System 2 → System 1 intent router for Japanese Physical AI on a custom **90,912-parameter** Japanese embedding model (`PicoIntent-JA-90`, ~366 KB; architecture adapted from NeuML's Apache-2.0 `Atto`, tokenizer and weights trained independently from scratch on Japanese Wikipedia + JSNLI). Combining an asymmetric dual-lane retriever (90K semantic mean + char 2–3gram `BM25s-MaxP` + negative suppression bank) with two-transaction Nightly Dreaming (`L2-SP + SelfKD` + Boundary Canary Gate) achieves **88.2±0.8% Overall / 4.8±0.3% FP** (3 seeds) on N=200 boundary tests (for comparison, the 404× larger frozen, non-fine-tuned `ruri-v3-30m` recorded 15.0% FP under the same conditions) and **0.705 ms** end-to-end CPU routing via FP32 ONNX (`batch=1`, `intra_op=1`, current CPU rerun; `0.450 ms` in v2.1 single-CPU audit env; `100%` parity on 36/36 Day 7 Unseen 36). Full 3-stage from-scratch training scripts (`training/`), audits (`experiments/`), and interactive CLI demo (`examples/demo_cli.py`) are included. Code: **Apache-2.0**; Weights: **CC BY-SA 4.0**.
 
 > **ベースモデルの帰属・ライセンスに関する注記**:
 > - 本パッケージで用いる `PicoIntent-JA-90`（`pico_intent_ja_90.safetensors`）は **NeuML 社公式の学習済みモデルではありません**。NeuML の英語向け極小モデル構造（`NeuML/atto-90k-2048d-embeddings`, Apache-2.0）の設計思想を参考にしつつ、埋め込み次元（1024d）・日本語トークナイザー（SentencePiece Unigram `vocab=3,072`, `byte_fallback=True`）・事前学習（日本語 Wikipedia 6 万文 MLM）および汎用蒸留（`cl-nagoya/ruri-v3-310m` × JSNLI）を独自に構築・学習したモデルです。全3段階のゼロからの学習スクリプトも `training/` に同梱しています（外部リモートコード取得なし）。
@@ -277,3 +277,8 @@ python3 experiments/reproduce_critical_audit.py --model-dir ./models
 
 - **Colab T4 GPU 外部ベースライン比較（`cl-nagoya/ruri-v3-30m`, 36.7M パラメータ）**: `wb=0.50` 条件でも N=200 は **Overall 85.0% / FP 21/140（15.0%） / Neg 65%** に留まり、batch=1 推論レイテンシは Colab CPU（機種名未記録、`experiments/colab_large_n_results.json`）で **p50 16.01ms**、Tesla T4 GPU でも **p50 8.69ms（p95 10.50ms）** でした。90.9K パラメータの `pico-intent-router`（Colab CPU 上の ONNX FP32 ルーティング **p50 0.544ms**、CPU 機種名未記録；※`0.544 ms / 2.329 ms / 0.214 ms` は Colab 実行時の標準出力記録であり `colab_large_n_results.json` には未保存、2026-12-12 CPU 再計測は `0.705 ms` / PyTorch `3.360 ms`、出典: `experiments/cpu_rerun_20261212.json`）は、約 404 倍規模の凍結（非FT）汎用エンコーダーに対して GPU 推論比でも **約 16 倍高速**（2026-12-12 再計測では条件依存で 8.9x–17.8x；詳細: docs/MEASUREMENT_RERUN_20261212_JA.md §7.3）（`ruri` は T4 GPU 上 PyTorch eager、本手法は CPU 上 ONNX Runtime の異種ランタイム・異種ハードウェア比較）かつ N=200 誤発火率を **15.0% → 4.21%** へ大幅に低減しています。
 - **自己学習（Nightly Dreaming）ループ実地検証**: 実装範囲の切り分け、3シード＋独立 held-out（N=199）世代別推移、10サイクル連続 Tx-2 ストレス検証、および微細境界汚染に対する境界カナリアゲートの実測結果は [docs/SELF_LEARNING_EVIDENCE_JA.md](docs/SELF_LEARNING_EVIDENCE_JA.md)（スクリプト: `experiments/verify_self_learning_loop.py`）に記録しています。
+
+## 履歴・来歴
+
+- **名称変更**: 旧称 `atto-router-pilot`、2026-12-12 に `pico-intent-router` へ改名しました。過去の調査記録やドキュメント中に旧称が現れる場合は、本リポジトリの旧名称を指します。
+- **系譜**: Physical AI 向け多クラスツール分離の凍結スナップショット（v0.3.2）であり、90K 埋め込みコアのみを共有する別プロジェクト `pico-s1s2-router` とは独立しています。
