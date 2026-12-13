@@ -280,5 +280,5 @@ python3 experiments/reproduce_critical_audit.py --model-dir ./models
 
 ## 履歴・来歴
 
-- **名称変更**: 旧称 `atto-router-pilot`、2026-12-12 に `pico-intent-router` へ改名しました。過去の調査記録やドキュメント中に旧称が現れる場合は、本リポジトリの旧名称を指します。
+- **名称変更**: 当初は `atto-router-pilot` という名称で検討していたもので、2026-12-12 に `pico-intent-router` へ変更しています。過去の調査記録やドキュメント中に旧称が現れる場合は、本リポジトリを指します。
 - **系譜**: Physical AI 向け多クラスツール分離の凍結スナップショット（v0.3.2）であり、90K 埋め込みコアのみを共有する別プロジェクト `pico-s1s2-router` とは独立しています。
